@@ -1,15 +1,18 @@
-import { useRouter } from "expo-router";
 import { Button, StyleSheet, Text, View } from "react-native";
 
-const Index = () => {
-  const router = useRouter();
+import { useSession } from "@/ctx";
+
+const SignIn = () => {
+  const { signIn } = useSession();
 
   return (
     <View style={styles.container}>
-      <Text>Hello World.</Text>
+      <Text>Login Page</Text>
       <Button
-        title="Go to main page"
-        onPress={() => router.navigate("/(tabs)/home")}
+        title="Login"
+        onPress={() => {
+          signIn();
+        }}
       ></Button>
     </View>
   );
@@ -23,4 +26,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Index;
+export default SignIn;

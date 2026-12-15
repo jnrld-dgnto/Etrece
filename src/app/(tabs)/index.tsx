@@ -1,12 +1,18 @@
-import { useRouter } from "expo-router";
 import { Button, StyleSheet, Text, View } from "react-native";
 
+import { useSession } from "@/ctx";
+
 const Home = () => {
-  const router = useRouter();
+  const { signOut } = useSession();
   return (
     <View style={styles.container}>
       <Text>Home</Text>
-      <Button title="Logout" onPress={() => router.navigate("/")} />
+      <Button
+        title="Logout"
+        onPress={() => {
+          signOut();
+        }}
+      />
     </View>
   );
 };
