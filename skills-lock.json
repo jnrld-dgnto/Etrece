@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "expo-project-structure": {
+      "commit": "6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f",
+      "computedHash": "04c927facb55e9983bb26451f4fa6acbde2b97650c6566942c223be4766a308d",
+      "skillPath": "plugins/expo/skills/expo-project-structure/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
