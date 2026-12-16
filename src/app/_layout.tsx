@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 
-import { SessionProvider, useSession } from "@/ctx";
-import { SplashScreenController } from "@/splash";
+import { SplashScreenController } from "@/components/splash-screen-controller";
+import { SessionProvider, useSession } from "@/context/session-context";
 
 export const unstable_settings = { anchor: "index" };
 

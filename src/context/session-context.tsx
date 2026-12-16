@@ -1,5 +1,6 @@
 import { createContext, use, type PropsWithChildren } from "react";
-import { useStorageState } from "./useStateStorage";
+
+import { useStorageState } from "@/hooks/use-storage-state";
 
 const AuthContext = createContext<{
   signIn: (username: string) => Promise<void>;

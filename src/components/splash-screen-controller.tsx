@@ -1,5 +1,6 @@
 import { SplashScreen } from "expo-router";
-import { useSession } from "./ctx";
+
+import { useSession } from "@/context/session-context";
 
 SplashScreen.preventAutoHideAsync();
 
