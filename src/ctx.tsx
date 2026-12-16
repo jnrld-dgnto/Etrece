@@ -2,9 +2,9 @@ import { createContext, use, type PropsWithChildren } from "react";
 import { useStorageState } from "./useStateStorage";
 
 const AuthContext = createContext<{
-  signIn: () => void;
-  signOut: () => void;
-  session?: string | null;
+  signIn: (username: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  session: string | null;
   isLoading: boolean;
 } | null>(null);
 
@@ -18,20 +18,26 @@ export function useSession() {
   return value;
 }
 
+function readUsername(stored: string | null) {
+  if (!stored) return null;
+  try {
+    const name: unknown = JSON.parse(stored);
+    return typeof name === "string" && name.trim() ? name.trim() : null;
+  } catch {
+    // The old placeholder was raw xxx. A real username is a JSON string.
+    return null;
+  }
+}
+
 export function SessionProvider({ children }: PropsWithChildren) {
-  const [[isLoading, session], setSession] = useStorageState("session");
+  const [[isLoading, stored], setSession] = useStorageState("session");
 
   return (
     <AuthContext.Provider
       value={{
-        signIn: () => {
-          // Perform sign-in logic here
-          setSession("xxx");
-        },
-        signOut: () => {
-          setSession(null);
-        },
-        session,
+        signIn: (username) => setSession(JSON.stringify(username.trim())),
+        signOut: () => setSession(null),
+        session: readUsername(stored),
         isLoading,
       }}
     >
