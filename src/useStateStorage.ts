@@ -1,70 +1,43 @@
 import * as SecureStore from "expo-secure-store";
-import { useCallback, useEffect, useReducer } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Platform } from "react-native";
-
-type UseStateHook<T> = [[boolean, T | null], (value: T | null) => void];
-
-function useAsyncState<T>(
-  initialValue: [boolean, T | null] = [true, null],
-): UseStateHook<T> {
-  return useReducer(
-    (
-      state: [boolean, T | null],
-      action: T | null = null,
-    ): [boolean, T | null] => [false, action],
-    initialValue,
-  ) as UseStateHook<T>;
-}
 
 export async function setStorageItemAsync(key: string, value: string | null) {
   if (Platform.OS === "web") {
-    try {
-      if (value === null) {
-        localStorage.removeItem(key);
-      } else {
-        localStorage.setItem(key, value);
-      }
-    } catch (e) {
-      console.error("Local storage is unavailable:", e);
-    }
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } else if (value === null) {
+    await SecureStore.deleteItemAsync(key);
   } else {
-    if (value == null) {
-      await SecureStore.deleteItemAsync(key);
-    } else {
-      await SecureStore.setItemAsync(key, value);
-    }
+    await SecureStore.setItemAsync(key, value);
   }
 }
 
-export function useStorageState(key: string): UseStateHook<string> {
-  // Public
-  const [state, setState] = useAsyncState<string>();
+export function useStorageState(key: string) {
+  const [value, setValue] = useState<string | null>();
 
-  // Get
   useEffect(() => {
-    if (Platform.OS === "web") {
+    async function load() {
       try {
-        if (typeof localStorage !== "undefined") {
-          setState(localStorage.getItem(key));
-        }
-      } catch (e) {
-        console.error("Local storage is unavailable:", e);
+        setValue(
+          Platform.OS === "web"
+            ? localStorage.getItem(key)
+            : await SecureStore.getItemAsync(key),
+        );
+      } catch {
+        setValue(null);
       }
-    } else {
-      SecureStore.getItemAsync(key).then((value: string | null) => {
-        setState(value);
-      });
     }
+    void load();
   }, [key]);
 
-  // Set
-  const setValue = useCallback(
-    (value: string | null) => {
-      setState(value);
-      setStorageItemAsync(key, value);
+  const save = useCallback(
+    async (next: string | null) => {
+      await setStorageItemAsync(key, next);
+      setValue(next);
     },
     [key],
   );
 
-  return [state, setValue];
+  return [[value === undefined, value ?? null], save] as const;
 }
