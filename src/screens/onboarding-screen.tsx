@@ -3,16 +3,12 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Brand } from "@/components/brand";
 import { buttonStyles, colors } from "@/constants/theme";
 
 export default function Onboarding() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.logo}>
-          <Brand />
-        </View>
         <View style={styles.hero}>
           <Image
             source={require("@/assets/images/onboarding.png")}
@@ -21,7 +17,7 @@ export default function Onboarding() {
             accessible={false}
           />
           <Text accessibilityRole="header" style={styles.heading}>
-            Welcome to <Text style={styles.name}>Etrece</Text>
+            Welcome back
           </Text>
           <Text style={styles.description}>
             Access city services anytime, anywhere.
@@ -46,7 +42,6 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { flexGrow: 1, padding: 24 },
-  logo: { alignItems: "center" },
   hero: {
     flexGrow: 1,
     justifyContent: "center",
@@ -62,7 +57,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: colors.text,
   },
-  name: { color: colors.accent },
   description: {
     maxWidth: 280,
     color: colors.muted,
