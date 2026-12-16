@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Brand } from "@/components/brand";
 import { buttonStyles, colors } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
 
@@ -42,7 +41,6 @@ export default function Home() {
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}>
       <ScrollView contentContainerStyle={styles.page}>
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
-          <Brand color={theme.text} />
           <Text
             accessibilityRole="header"
             style={[styles.title, { color: theme.text }]}

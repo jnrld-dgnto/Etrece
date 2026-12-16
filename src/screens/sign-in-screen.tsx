@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Brand } from "@/components/brand";
 import { buttonStyles, colors } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
 
@@ -64,7 +63,6 @@ export default function SignIn() {
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >
-        <Brand />
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.title}>
             Welcome back
