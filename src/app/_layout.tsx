@@ -21,19 +21,8 @@ function RootLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="index" options={{ statusBarStyle: "dark" }} />
-        <Stack.Screen
-          name="sign-in"
-          options={{
-            headerShown: true,
-            title: "",
-            headerBackButtonDisplayMode: "minimal",
-            headerShadowVisible: false,
-            headerStyle: { backgroundColor: "white" },
-            headerTintColor: "#102446",
-            statusBarStyle: "dark",
-          }}
-        />
+        <Stack.Screen name="index" options={{ statusBarStyle: "light" }} />
+        <Stack.Screen name="sign-in" options={{ statusBarStyle: "dark" }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!!session}>

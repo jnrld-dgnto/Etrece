@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ComponentRef, useRef, useState } from "react";
 import {
@@ -49,7 +50,7 @@ export default function SignIn() {
   }
 
   function fieldStyle(name: string, invalid: boolean) {
-    const borderColor = focused === name ? colors.accent : colors.border;
+    const borderColor = focused === name ? colors.accent : "transparent";
     return [
       styles.field,
       { borderColor: invalid ? colors.error : borderColor },
@@ -57,26 +58,39 @@ export default function SignIn() {
   }
 
   return (
-    <SafeAreaView edges={["left", "right", "bottom"]} style={styles.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => router.dismissTo("/")}
+          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+        >
+          <SymbolView
+            name={{
+              ios: "chevron.left",
+              android: "chevron_left",
+              web: "chevron_left",
+            }}
+            size={24}
+            tintColor={colors.text}
+          />
+        </Pressable>
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.title}>
-            Welcome back
+            Sign in
           </Text>
-          <Text style={styles.subtitle}>Sign in to continue.</Text>
+          <Text style={styles.subtitle}>
+            Sign in to access your Etrece account.
+          </Text>
         </View>
         <View style={styles.group}>
           <Text style={styles.label}>Username</Text>
           <View style={fieldStyle("username", missingName)}>
-            <SymbolView
-              name={{ ios: "person", android: "person" }}
-              size={21}
-              tintColor={colors.muted}
-            />
             <TextInput
               testID="username"
               accessibilityLabel="Username"
@@ -104,11 +118,6 @@ export default function SignIn() {
         <View style={styles.group}>
           <Text style={styles.label}>Password</Text>
           <View style={fieldStyle("password", missingPassword)}>
-            <SymbolView
-              name={{ ios: "lock", android: "lock" }}
-              size={21}
-              tintColor={colors.muted}
-            />
             <TextInput
               ref={passwordInput}
               testID="password"
@@ -138,8 +147,12 @@ export default function SignIn() {
               <SymbolView
                 name={
                   visible
-                    ? { ios: "eye.slash", android: "visibility_off" }
-                    : { ios: "eye", android: "visibility" }
+                    ? {
+                        ios: "eye.slash",
+                        android: "visibility_off",
+                        web: "visibility_off",
+                      }
+                    : { ios: "eye", android: "visibility", web: "visibility" }
                 }
                 size={22}
                 tintColor={colors.muted}
@@ -172,6 +185,7 @@ export default function SignIn() {
           onPress={submit}
           style={({ pressed }) => [
             buttonStyles.button,
+            styles.action,
             pressed && buttonStyles.pressed,
             busy && buttonStyles.disabled,
           ]}
@@ -196,40 +210,55 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surface },
-  content: { flexGrow: 1, padding: 24, gap: 20 },
-  intro: { gap: 8, marginVertical: 12 },
+  screen: { flex: 1, backgroundColor: "#F0F0F1" },
+  content: {
+    width: "100%",
+    maxWidth: 540,
+    alignSelf: "center",
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    gap: 20,
+  },
+  back: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  backPressed: { opacity: 0.65 },
+  intro: { gap: 10, marginVertical: 10 },
   title: {
     fontFamily,
     fontSize: 24,
     fontWeight: "700",
-    letterSpacing: -1,
+    letterSpacing: -0.6,
     color: colors.text,
   },
-  subtitle: { fontFamily, fontSize: 14, color: colors.muted },
-  group: { gap: 8 },
+  subtitle: { fontFamily, fontSize: 14, lineHeight: 21, color: colors.muted },
+  group: { gap: 10 },
   label: { fontFamily, fontWeight: "500", fontSize: 14, color: colors.text },
   error: { fontFamily, fontSize: 14, color: colors.error },
   field: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderRadius: 13,
-    backgroundColor: "#F7FAFF",
-    paddingLeft: 16,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
   },
   input: {
     flex: 1,
     color: colors.text,
     fontFamily,
     fontSize: 16,
-    minHeight: 52,
-    paddingHorizontal: 14,
+    minHeight: 54,
+    paddingHorizontal: 18,
     paddingVertical: 12,
   },
   toggle: {
-    width: 50,
-    height: 50,
+    width: 54,
+    height: 54,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -239,6 +268,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: -16,
   },
+  action: { borderRadius: 20, minHeight: 56 },
   link: { color: colors.accent, fontFamily, fontSize: 14, fontWeight: "600" },
   signup: {
     flexDirection: "row",

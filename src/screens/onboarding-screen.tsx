@@ -1,26 +1,46 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { buttonStyles, colors, fontFamily } from "@/constants/theme";
 
 export default function Onboarding() {
+  const { height } = useWindowDimensions();
+
   return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <Image
-            source={require("@/assets/images/onboarding.png")}
-            contentFit="contain"
-            style={styles.art}
-            accessible={false}
-          />
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <SafeAreaView
+        edges={["top"]}
+        style={[styles.hero, { height: height * 0.58 }]}
+      >
+        <Image
+          source={require("@/assets/images/onboarding-sky.svg")}
+          contentFit="fill"
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+        />
+        <Image
+          source={require("@/assets/images/onboarding.png")}
+          contentFit="contain"
+          style={styles.art}
+          accessible={false}
+        />
+      </SafeAreaView>
+      <SafeAreaView edges={["left", "right", "bottom"]} style={styles.body}>
+        <View style={styles.copy}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Welcome back
+            Your city services,{"\n"}all in one place.
           </Text>
           <Text style={styles.description}>
-            Access city services anytime, anywhere.
+            Access government services anytime, anywhere.
           </Text>
         </View>
         <Pressable
@@ -29,33 +49,44 @@ export default function Onboarding() {
           onPress={() => router.push("/sign-in")}
           style={({ pressed }) => [
             buttonStyles.button,
+            styles.action,
             pressed && buttonStyles.pressed,
           ]}
         >
           <Text style={buttonStyles.label}>Get Started</Text>
         </Pressable>
-      </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { flexGrow: 1, padding: 24 },
+  content: { flexGrow: 1 },
   hero: {
-    flexGrow: 1,
-    justifyContent: "center",
+    backgroundColor: colors.accent,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    overflow: "hidden",
     alignItems: "center",
-    paddingVertical: 28,
-    gap: 12,
   },
-  art: { width: "100%", maxWidth: 400, aspectRatio: 1, marginBottom: 16 },
+  art: { flex: 1, width: "94%", maxWidth: 560 },
+  body: {
+    flexGrow: 1,
+    width: "100%",
+    maxWidth: 540,
+    alignSelf: "center",
+    justifyContent: "center",
+    padding: 22,
+    gap: 24,
+  },
+  copy: { gap: 12 },
   heading: {
     fontFamily,
     fontSize: 32,
+    lineHeight: 41,
     fontWeight: "700",
     letterSpacing: -1,
-    textAlign: "center",
     color: colors.text,
   },
   description: {
@@ -64,6 +95,6 @@ const styles = StyleSheet.create({
     fontFamily,
     fontSize: 16,
     lineHeight: 24,
-    textAlign: "center",
   },
+  action: { borderRadius: 20, minHeight: 56 },
 });
