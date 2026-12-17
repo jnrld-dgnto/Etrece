@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors } from "@/constants/theme";
+import { buttonStyles, colors, fontFamily } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
 
 export default function Home() {
@@ -48,7 +48,7 @@ export default function Home() {
             Welcome, {session}
           </Text>
           {error ? (
-            <Text role="alert" style={{ color: theme.error }}>
+            <Text role="alert" style={[styles.error, { color: theme.error }]}>
               {error}
             </Text>
           ) : null}
@@ -90,5 +90,6 @@ const styles = StyleSheet.create({
     gap: 22,
     boxShadow: "0 14px 42px rgba(23, 58, 117, 0.10)",
   },
-  title: { fontSize: 32, fontWeight: "700", letterSpacing: -1 },
+  title: { fontFamily, fontSize: 24, fontWeight: "700", letterSpacing: -1 },
+  error: { fontFamily, fontSize: 14 },
 });
