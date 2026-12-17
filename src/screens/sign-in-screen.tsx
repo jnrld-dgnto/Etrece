@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors } from "@/constants/theme";
+import { buttonStyles, colors, fontFamily } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
 
 function comingSoon() {
@@ -70,7 +70,7 @@ export default function SignIn() {
           <Text style={styles.subtitle}>Sign in to continue.</Text>
         </View>
         <View style={styles.group}>
-          <Text style={[styles.label, { color: colors.text }]}>Username</Text>
+          <Text style={styles.label}>Username</Text>
           <View style={fieldStyle("username", missingName)}>
             <SymbolView
               name={{ ios: "person", android: "person" }}
@@ -88,7 +88,7 @@ export default function SignIn() {
               keyboardAppearance="light"
               placeholder="Enter your username"
               placeholderTextColor={colors.muted}
-              style={[styles.input, { color: colors.text }]}
+              style={styles.input}
               onFocus={() => setFocused("username")}
               onBlur={() => setFocused("")}
               returnKeyType="next"
@@ -96,13 +96,13 @@ export default function SignIn() {
             />
           </View>
           {missingName && (
-            <Text role="alert" style={{ color: colors.error }}>
+            <Text role="alert" style={styles.error}>
               Enter a username.
             </Text>
           )}
         </View>
         <View style={styles.group}>
-          <Text style={[styles.label, { color: colors.text }]}>Password</Text>
+          <Text style={styles.label}>Password</Text>
           <View style={fieldStyle("password", missingPassword)}>
             <SymbolView
               name={{ ios: "lock", android: "lock" }}
@@ -123,7 +123,7 @@ export default function SignIn() {
               keyboardAppearance="light"
               placeholder="Enter your password"
               placeholderTextColor={colors.muted}
-              style={[styles.input, { color: colors.text }]}
+              style={styles.input}
               onFocus={() => setFocused("password")}
               onBlur={() => setFocused("")}
               returnKeyType="done"
@@ -147,7 +147,7 @@ export default function SignIn() {
             </Pressable>
           </View>
           {missingPassword && (
-            <Text role="alert" style={{ color: colors.error }}>
+            <Text role="alert" style={styles.error}>
               Enter a password.
             </Text>
           )}
@@ -160,7 +160,7 @@ export default function SignIn() {
           <Text style={styles.link}>Forgot Password</Text>
         </Pressable>
         {error ? (
-          <Text role="alert" style={{ color: colors.error }}>
+          <Text role="alert" style={styles.error}>
             {error}
           </Text>
         ) : null}
@@ -200,14 +200,16 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: 24, gap: 20 },
   intro: { gap: 8, marginVertical: 12 },
   title: {
-    fontSize: 34,
+    fontFamily,
+    fontSize: 24,
     fontWeight: "700",
     letterSpacing: -1,
     color: colors.text,
   },
-  subtitle: { fontSize: 17, color: colors.muted },
+  subtitle: { fontFamily, fontSize: 14, color: colors.muted },
   group: { gap: 8 },
-  label: { fontWeight: "600", fontSize: 15 },
+  label: { fontFamily, fontWeight: "500", fontSize: 14, color: colors.text },
+  error: { fontFamily, fontSize: 14, color: colors.error },
   field: {
     flexDirection: "row",
     alignItems: "center",
@@ -218,6 +220,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    color: colors.text,
+    fontFamily,
     fontSize: 16,
     minHeight: 52,
     paddingHorizontal: 14,
@@ -235,7 +239,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: -16,
   },
-  link: { color: colors.accent, fontSize: 15, fontWeight: "600" },
+  link: { color: colors.accent, fontFamily, fontSize: 14, fontWeight: "600" },
   signup: {
     flexDirection: "row",
     alignItems: "center",
@@ -243,6 +247,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     columnGap: 6,
   },
-  prompt: { fontSize: 15, color: colors.muted },
+  prompt: { fontFamily, fontSize: 14, color: colors.muted },
   create: { minHeight: 48, justifyContent: "center" },
 });

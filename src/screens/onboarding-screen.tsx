@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors } from "@/constants/theme";
+import { buttonStyles, colors, fontFamily } from "@/constants/theme";
 
 export default function Onboarding() {
   return (
@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
   },
   art: { width: "100%", maxWidth: 400, aspectRatio: 1, marginBottom: 16 },
   heading: {
+    fontFamily,
     fontSize: 32,
     fontWeight: "700",
     letterSpacing: -1,
@@ -60,8 +61,9 @@ const styles = StyleSheet.create({
   description: {
     maxWidth: 280,
     color: colors.muted,
-    fontSize: 18,
-    lineHeight: 27,
+    fontFamily,
+    fontSize: 16,
+    lineHeight: 24,
     textAlign: "center",
   },
 });
