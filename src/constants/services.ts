@@ -21,11 +21,12 @@ export function findServices(
   directory: readonly Service[],
   query: string,
   category: Category | "All" = "All",
+  categoryLabel: (category: Category) => string = (name) => name,
 ) {
   const terms = query.toLowerCase().trim().split(/\s+/);
   return directory.filter((service) => {
     if (category !== "All" && service.category !== category) return false;
-    const text = [service.name, service.category, ...service.keywords].join(" ").toLowerCase();
+    const text = [service.name, service.category, categoryLabel(service.category), ...service.keywords].join(" ").toLowerCase();
     return terms.every((term) => text.includes(term));
   });
 }

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/use-language";
 import { usePalette } from "@/hooks/use-palette";
 import { Stack } from "expo-router";
 
@@ -16,6 +17,7 @@ export default function Root() {
 }
 
 function RootLayout() {
+  const { t } = useLanguage();
   const { session, isLoading, signedOut } = useSession();
   const colors = usePalette();
   if (isLoading) return null;
@@ -29,11 +31,11 @@ function RootLayout() {
 
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings", headerBackTitle: "Profile" }} />
-        <Stack.Screen name="about" options={{ headerShown: true, title: "About", headerBackTitle: "Profile" }} />
-        <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "Edit profile", headerBackTitle: "Profile" }} />
-        <Stack.Screen name="search" options={{ headerShown: true, title: "Search", headerBackTitle: "Back" }} />
-        <Stack.Screen name="service" options={{ headerShown: true, title: "Service details", headerBackTitle: "Back" }} />
+        <Stack.Screen name="settings" options={{ headerShown: true, title: t("Settings"), headerBackTitle: t("Profile") }} />
+        <Stack.Screen name="about" options={{ headerShown: true, title: t("About"), headerBackTitle: t("Profile") }} />
+        <Stack.Screen name="edit-profile" options={{ headerShown: true, title: t("Edit profile"), headerBackTitle: t("Profile") }} />
+        <Stack.Screen name="search" options={{ headerShown: true, title: t("Search"), headerBackTitle: t("Back") }} />
+        <Stack.Screen name="service" options={{ headerShown: true, title: t("Service details"), headerBackTitle: t("Back") }} />
       </Stack.Protected>
     </Stack>
   );

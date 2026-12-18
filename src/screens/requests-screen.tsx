@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/use-language";
 import { themed } from "@/hooks/use-palette";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ const badges = {
 };
 
 export default function Requests() {
+  const { t, isFilipino } = useLanguage();
   const styles = useStyles();
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
@@ -22,18 +24,18 @@ export default function Requests() {
         keyExtractor={(item) => item.reference}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.heading}>My Requests</Text>
-            <Text style={styles.detail}>Sample requests · Latest first</Text>
+            <Text accessibilityRole="header" style={styles.heading}>{t("My Requests")}</Text>
+            <Text style={styles.detail}>{t("Sample requests · Latest first")}</Text>
           </View>
         }
         renderItem={({ item }) => (
           <View accessible style={styles.card}>
             <View style={styles.row}>
-              <Text style={styles.name}>{item.service}</Text>
-              <Text style={[styles.badge, badges[item.status]]}>{item.status}</Text>
+              <Text style={styles.name}>{t(item.service)}</Text>
+              <Text style={[styles.badge, badges[item.status]]}>{t(item.status)}</Text>
             </View>
             <Text selectable style={styles.reference}>{item.reference}</Text>
-            <Text style={styles.detail}>Submitted {item.submitted}</Text>
+            <Text style={styles.detail}>{t("Submitted")} {new Date(item.submitted).toLocaleDateString(isFilipino ? "fil-PH" : "en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</Text>
           </View>
         )}
       />

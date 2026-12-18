@@ -1,3 +1,5 @@
+import { useLanguage } from "@/hooks/use-language";
+import type { Translate } from "@/hooks/use-language";
 import { themed, usePalette } from "@/hooks/use-palette";
 import { BottomSheet, RNHostView } from "@expo/ui";
 import { Image } from "expo-image";
@@ -16,24 +18,24 @@ import { fontFamily } from "@/constants/theme";
 
 export type DashboardPanel = "weather" | "hotlines";
 
-function confirmDial({ name, number }: (typeof demoHotlines)[number]) {
+function confirmDial(t: Translate, { name, number }: (typeof demoHotlines)[number]) {
   Alert.alert(
-    "Open phone dialer?",
-    name +
+    t("Open phone dialer?"),
+    t(name) +
       " • " +
       number +
-      "\nThis demo number cannot reach emergency services.",
+      "\n" + t("This demo number cannot reach emergency services."),
     [
-      { text: "Cancel", style: "cancel" },
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Open dialer",
+        text: t("Open dialer"),
         onPress: async () => {
           try {
             await Linking.openURL("tel:" + number.replaceAll(" ", ""));
           } catch {
             Alert.alert(
-              "Dialer unavailable",
-              "This device could not open the phone app.",
+              t("Dialer unavailable"),
+              t("This device could not open the phone app."),
             );
           }
         },
@@ -43,25 +45,25 @@ function confirmDial({ name, number }: (typeof demoHotlines)[number]) {
 }
 
 function Hotlines() {
+  const { t } = useLanguage();
   const styles = useStyles();
   return (
     <>
       <Text style={styles.warning}>
-        Demo only. These numbers cannot reach emergency services.
-      </Text>
+        {t("Demo only. These numbers cannot reach emergency services.")}</Text>
       {demoHotlines.map((contact) => (
         <View key={contact.number} style={styles.row}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.value}>{contact.name}</Text>
+            <Text style={styles.value}>{t(contact.name)}</Text>
             <Text style={styles.detail}>{contact.number}</Text>
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={"Call " + contact.name + " demo number"}
-            onPress={() => confirmDial(contact)}
+            accessibilityLabel={t("Call demo number for") + " " + t(contact.name)}
+            onPress={() => confirmDial(t, contact)}
             style={({ pressed }) => [styles.call, pressed && styles.pressed]}
           >
-            <Text style={styles.link}>Call</Text>
+            <Text style={styles.link}>{t("Call")}</Text>
           </Pressable>
         </View>
       ))}
@@ -70,6 +72,7 @@ function Hotlines() {
 }
 
 function Weather() {
+  const { t } = useLanguage();
   const styles = useStyles();
   return (
     <>
@@ -81,21 +84,21 @@ function Weather() {
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={styles.value}>{weather.city}</Text>
           <Text style={styles.detail}>
-            {weather.temperature} · {weather.conditions}
+            {weather.temperature} · {t(weather.conditions)}
           </Text>
         </View>
       </View>
       {[
-        ["Humidity", weather.humidity],
-        ["Chance of rain", weather.rainChance],
-        ["Wind speed", weather.windSpeed],
+        [t("Humidity"), weather.humidity],
+        [t("Chance of rain"), weather.rainChance],
+        [t("Wind speed"), weather.windSpeed],
       ].map(([label, value]) => (
         <View key={label} style={styles.row}>
           <Text style={styles.detail}>{label}</Text>
           <Text style={styles.value}>{value}</Text>
         </View>
       ))}
-      <Text style={styles.note}>Sample weather data</Text>
+      <Text style={styles.note}>{t("Sample weather data")}</Text>
     </>
   );
 }
@@ -109,6 +112,7 @@ export function DashboardSheet({
   visible: boolean;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const colors = usePalette();
   const isWeather = panel === "weather";
   const styles = useStyles();
@@ -124,7 +128,7 @@ export function DashboardSheet({
         <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.heading}>
-              {isWeather ? "Weather" : "Emergency Hotlines"}
+              {isWeather ? t("Weather") : t("Emergency Hotlines")}
             </Text>
             <Pressable
               onPress={onClose}
@@ -132,7 +136,7 @@ export function DashboardSheet({
               hitSlop={8}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}
             >
-              <Text style={styles.link}>Close</Text>
+              <Text style={styles.link}>{t("Close")}</Text>
             </Pressable>
           </View>
           {isWeather ? <Weather /> : <Hotlines />}

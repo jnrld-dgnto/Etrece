@@ -1,3 +1,5 @@
+import { useLanguage } from "@/hooks/use-language";
+import { LanguageToggle } from "@/components/language-toggle";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import {
@@ -13,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { buttonStyles, colors, fontFamily } from "@/constants/theme";
 
 export default function Onboarding() {
+  const { t } = useLanguage();
   const { height } = useWindowDimensions();
 
   return (
@@ -37,11 +40,9 @@ export default function Onboarding() {
       <SafeAreaView edges={["left", "right", "bottom"]} style={styles.body}>
         <View style={styles.copy}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Your city services,{"\n"}all in one place.
-          </Text>
+            {t("Your city services, all in one place.")}</Text>
           <Text style={styles.description}>
-            Access government services anytime, anywhere.
-          </Text>
+            {t("Access government services anytime, anywhere.")}</Text>
         </View>
         <Pressable
           testID="Get Started"
@@ -53,8 +54,9 @@ export default function Onboarding() {
             pressed && buttonStyles.pressed,
           ]}
         >
-          <Text style={buttonStyles.label}>Get Started</Text>
+          <Text style={buttonStyles.label}>{t("Get Started")}</Text>
         </Pressable>
+        <LanguageToggle />
       </SafeAreaView>
     </ScrollView>
   );
@@ -78,7 +80,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     justifyContent: "center",
     padding: 22,
-    gap: 24,
+    gap: 12,
   },
   copy: { gap: 12 },
   heading: {

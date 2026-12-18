@@ -10,6 +10,7 @@ const AuthContext = createContext<{
   saveSettings: (changes: Partial<Settings>) => Promise<void>;
   profile: Profile;
   settings: Settings;
+  setGuestLanguage: (language: Settings["language"]) => void;
   session: string | null;
   isLoading: boolean;
   signedOut: boolean;
@@ -26,6 +27,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, stored], setSession] = useStorageState("session");
   const resident = useMemo(() => readResident(stored), [stored]);
   const [signedOut, setSignedOut] = useState(false);
+  const [guestLanguage, setGuestLanguage] = useState(defaults.language);
   const writing = useRef(false);
 
   // A single record makes clearing the session and all preferences one operation.
@@ -42,8 +44,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider value={{
       signIn: async (name) => {
+        await persist(JSON.stringify({ username: name.trim(), settings: { ...defaults, language: guestLanguage } }));
         setSignedOut(false);
-        await persist(JSON.stringify(name.trim()));
+        setGuestLanguage(defaults.language);
       },
       signOut: async () => {
         setSignedOut(true);
@@ -61,7 +64,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
         ...resident, settings: { ...resident?.settings, ...changes },
       })),
       profile: resident?.profile ?? defaultProfile,
-      settings: resident?.settings ?? defaults,
+      settings: resident?.settings ?? { ...defaults, language: guestLanguage },
+      setGuestLanguage,
       session: resident?.username ?? null,
       isLoading,
     }}>

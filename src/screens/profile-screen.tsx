@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/use-language";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -8,6 +9,7 @@ import { useSession } from "@/context/session-context";
 import { useProfileStyles } from "./profile-styles";
 
 export default function Profile() {
+  const { t } = useLanguage();
   const { profile, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   const styles = useProfileStyles();
@@ -21,38 +23,38 @@ export default function Profile() {
       await signOut();
     } catch {
       setBusy(false);
-      setError("Could not log out. Check device storage and try again.");
+      setError(t("Could not log out. Check device storage and try again."));
     }
   }
 
   function confirmLogout() {
-    const message = "Your demo profile and settings will reset on this device.";
+    const message = t("Your demo profile and settings will reset on this device.");
     if (Platform.OS === "web") {
-      if (window.confirm("Log out? " + message)) void logout();
+      if (window.confirm(t("Log out?") + " " + message)) void logout();
       return;
     }
-    Alert.alert("Log out?", message, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: logout },
+    Alert.alert(t("Log out?"), message, [
+      { text: t("Cancel"), style: "cancel" },
+      { text: t("Log out"), style: "destructive", onPress: logout },
     ]);
   }
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.page}>
-        <Text accessibilityRole="header" style={styles.title}>Profile</Text>
+        <Text accessibilityRole="header" style={styles.title}>{t("Profile")}</Text>
         <View style={styles.hero}>
           <Text style={styles.avatar}>{avatars[profile.avatar]}</Text>
           <Text style={styles.name}>{profile.name}</Text>
           <Text style={styles.hint}>Brgy. {profile.barangay}, Trece Martires City</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/edit-profile")}
             style={({ pressed }) => [styles.center, pressed && styles.pressed]}>
-            <Text style={styles.link}>Edit profile</Text>
+            <Text style={styles.link}>{t("Edit profile")}</Text>
           </Pressable>
         </View>
         <View style={styles.group}>
           {[
-            ["Email", profile.email], ["Mobile number", profile.mobile], ["Complete address", profile.address],
+            [t("Email"), profile.email], [t("Mobile number"), profile.mobile], [t("Complete address"), profile.address],
           ].map(([label, value], index) => (
             <View key={label} style={[styles.field, index > 0 && styles.divider]}>
               <Text style={styles.hint}>{label}</Text>
@@ -61,7 +63,7 @@ export default function Profile() {
           ))}
         </View>
         <View style={styles.group}>
-          {([["Settings", "/settings"], ["About", "/about"]] as const).map(([label, href], index) => (
+          {([[t("Settings"), "/settings"], [t("About"), "/about"]] as const).map(([label, href], index) => (
             <Pressable key={href} accessibilityRole="link" onPress={() => router.push(href)}
               style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && styles.pressed]}>
               <Text style={styles.label}>{label}</Text>
@@ -72,7 +74,7 @@ export default function Profile() {
         {!!error && <Text role="alert" style={styles.error}>{error}</Text>}
         <Pressable testID="Logout" accessibilityRole="button" disabled={busy} onPress={confirmLogout}
           style={({ pressed }) => [styles.center, pressed && styles.pressed]}>
-          <Text style={[styles.error, { fontWeight: "600" }]}>{busy ? "Logging out…" : "Log out"}</Text>
+          <Text style={[styles.error, { fontWeight: "600" }]}>{busy ? t("Logging out…") : t("Log out")}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
