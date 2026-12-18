@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/use-language";
 import { themed } from "@/hooks/use-palette";
 import { useLocalSearchParams } from "expo-router";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -7,18 +8,19 @@ import { services } from "@/constants/services";
 import { buttonStyles, fontFamily } from "@/constants/theme";
 
 export default function ServiceDetails() {
+  const { t } = useLanguage();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const service = services.find((entry) => entry.id === id);
   if (!service) {
-    return <EmptyState title="Service unavailable" message="This service is not currently listed."
+    return <EmptyState title={t("Service unavailable")} message={t("This service is not currently listed.")}
       icon={require("@/assets/images/dashboard/services.svg")} />;
   }
   const sections = [
-    ["Requirements", service.requirements.map((text) => "• " + text).join("\n")],
-    ["Fees", service.fees],
-    ["Processing time", service.processingTime],
-    ["How to apply", service.instructions],
+    [t("Requirements"), service.requirements.map((text) => "• " + text).join("\n")],
+    [t("Fees"), service.fees],
+    [t("Processing time"), service.processingTime],
+    [t("How to apply"), service.instructions],
   ];
 
   return (
@@ -33,9 +35,9 @@ export default function ServiceDetails() {
           </View>
         ))}
         <Pressable accessibilityRole="button"
-          onPress={() => Alert.alert("Coming soon", "Online applications are not available yet.")}
+          onPress={() => Alert.alert(t("Coming soon"), t("Online applications are not available yet."))}
           style={({ pressed }) => [buttonStyles.button, pressed && buttonStyles.pressed]}>
-          <Text style={buttonStyles.label}>Apply Now</Text>
+          <Text style={buttonStyles.label}>{t("Apply Now")}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

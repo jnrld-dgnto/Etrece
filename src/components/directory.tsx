@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/use-language";
 import { themed, usePalette } from "@/hooks/use-palette";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -14,6 +15,7 @@ const filters = ["All", ...categories.map(([name]) => name)] as const;
 const searchIcon = require("@/assets/images/dashboard/search.svg");
 
 function Filters({ selected }: { selected: Category | "All" }) {
+  const { t } = useLanguage();
   const styles = useStyles();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const positions = useRef<Record<string, number>>({});
@@ -32,7 +34,7 @@ function Filters({ selected }: { selected: Category | "All" }) {
           }}
           onPress={() => router.setParams({ category: name })}
           style={({ pressed }) => [styles.chip, selected === name && styles.active, pressed && styles.pressed]}>
-          <Text style={[styles.chipText, selected === name && { color: "white" }]}>{name}</Text>
+          <Text style={[styles.chipText, selected === name && { color: "white" }]}>{t(name)}</Text>
         </Pressable>
       ))}
     </ScrollView>
@@ -43,12 +45,13 @@ export function Directory({ searching = false, category = "All" }: {
   searching?: boolean;
   category?: Category | "All";
 }) {
+  const { t } = useLanguage();
   const styles = useStyles();
   const colors = usePalette();
   const [query, setQuery] = useState("");
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const suggestions = searching && !query.trim();
-  const matches = findServices(services, query, category);
+  const matches = findServices(services, query, category, t);
   const noMatches = !!query.trim() && services.length > 0;
 
   return (
@@ -63,16 +66,16 @@ export function Directory({ searching = false, category = "All" }: {
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <View style={styles.header}>
-            {!searching && <Text accessibilityRole="header" style={styles.heading}>Services</Text>}
+            {!searching && <Text accessibilityRole="header" style={styles.heading}>{t("Services")}</Text>}
             {searching ? (
               <View style={styles.field}>
                 <Image source={searchIcon} tintColor={colors.accent} style={styles.icon} />
-                <TextInput ref={input} autoFocus accessibilityLabel="Search city services"
-                  placeholder="Search city services" placeholderTextColor={colors.muted}
+                <TextInput ref={input} autoFocus accessibilityLabel={t("Search city services")}
+                  placeholder={t("Search city services")} placeholderTextColor={colors.muted}
                   value={query} onChangeText={setQuery} returnKeyType="search"
                   autoCorrect={false} style={styles.input} />
                 {!!query && (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
+                  <Pressable accessibilityRole="button" accessibilityLabel={t("Clear search")}
                     onPress={() => { setQuery(""); input.current?.focus(); }} style={styles.clear}>
                     <Text style={styles.name}>×</Text>
                   </Pressable>
@@ -82,11 +85,11 @@ export function Directory({ searching = false, category = "All" }: {
               <Pressable accessibilityRole="button" onPress={() => router.push("/search")}
                 style={({ pressed }) => [styles.field, pressed && styles.pressed]}>
                 <Image source={searchIcon} tintColor={colors.accent} style={styles.icon} />
-                <Text style={[styles.input, { color: colors.muted }]}>Search city services</Text>
+                <Text style={[styles.input, { color: colors.muted }]}>{t("Search city services")}</Text>
               </Pressable>
             )}
             {!searching && <Filters selected={category} />}
-            {suggestions && matches.length > 0 && <Text style={styles.name}>Suggested services</Text>}
+            {suggestions && matches.length > 0 && <Text style={styles.name}>{t("Suggested services")}</Text>}
           </View>
         }
         renderItem={({ item }) => (
@@ -95,7 +98,7 @@ export function Directory({ searching = false, category = "All" }: {
             style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.meta}>{item.category}</Text>
+              <Text style={styles.meta}>{t(item.category)}</Text>
             </View>
             <Text style={styles.name}>›</Text>
           </Pressable>
@@ -103,10 +106,10 @@ export function Directory({ searching = false, category = "All" }: {
         ListEmptyComponent={
           <EmptyState
             icon={searching ? searchIcon : require("@/assets/images/dashboard/services.svg")}
-            title={noMatches ? "No matches found" : "No services listed yet"}
-            message={noMatches ? "Try a different service name, category or keyword."
-              : category === "All" ? "City services will appear here once published."
-              : category + " services will appear here once published."}
+            title={noMatches ? t("No matches found") : t("No services listed yet")}
+            message={noMatches ? t("Try a different service name, category or keyword.")
+              : category === "All" ? t("City services will appear here once published.")
+              : t("Services in {category} will appear here once published.").replace("{category}", t(category))}
           />
         }
       />

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/use-language";
 import { themed, usePalette } from "@/hooks/use-palette";
 import { Tabs } from "expo-router";
 import { Image } from "expo-image";
@@ -12,9 +13,10 @@ const tabs = [
   { label: "Digital ID", icon: require("@/assets/images/dashboard/id.svg"), route: "digital-id" },
   { label: "Requests", icon: require("@/assets/images/dashboard/list.svg"), route: "requests" },
   { label: "Profile", icon: require("@/assets/images/dashboard/profile.svg"), route: "profile" },
-];
+] as const;
 
 export default function TabLayout() {
+  const { t } = useLanguage();
   const colors = usePalette();
   const styles = useStyles();
   return (
@@ -25,12 +27,13 @@ export default function TabLayout() {
           {tabs.map(({ label, icon, route }) => {
             const target = state.routes.find((item) => item.name === route);
             const selected = state.routes[state.index].key === target?.key;
-            const raised = label === "Digital ID";
+            const raised = route === "digital-id";
             const color = selected || raised ? colors.accent : colors.muted;
             return (
               <Pressable
                 key={label}
                 accessibilityRole="tab"
+                accessibilityLabel={t(label)}
                 accessibilityState={{ selected, disabled: !target }}
                 disabled={!target}
                 onPress={() => target && navigateToTab(target.key)}
@@ -39,7 +42,7 @@ export default function TabLayout() {
                 <View style={raised ? styles.raised : styles.normal}>
                   <Image source={icon} tintColor={raised ? "white" : color} style={styles.icon} />
                 </View>
-                <Text style={[styles.caption, { color }]}>{label}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.caption, { color }]}>{t(label)}</Text>
               </Pressable>
             );
           })}

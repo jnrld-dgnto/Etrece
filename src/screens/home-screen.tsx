@@ -1,10 +1,12 @@
+import { DashboardButton } from "@/components/dashboard-button";
+import { useLanguage } from "@/hooks/use-language";
 import { useSession } from "@/context/session-context";
 import { themed, usePalette } from "@/hooks/use-palette";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DashboardSheet, type DashboardPanel } from "@/components/dashboard-sheet";
@@ -13,6 +15,7 @@ import { categories } from "@/constants/service-categories";
 import { fontFamily } from "@/constants/theme";
 
 export default function Home() {
+  const { t, isFilipino } = useLanguage();
   const styles = useStyles();
   const colors = usePalette();
   const { profile } = useSession();
@@ -41,53 +44,53 @@ export default function Home() {
             </View>
           </View>
         </View>
-        <Pressable accessibilityRole="button" onPress={() => router.push("/search")}
-          style={({ pressed }) => [styles.search, pressed && styles.pressed]}>
+        <DashboardButton onPress={() => router.push("/search")}
+          style={[styles.search]}>
           <Image source={require("@/assets/images/dashboard/search.svg")} tintColor={colors.accent} style={styles.icon} />
-          <Text style={styles.placeholder}>Search city services</Text>
-        </Pressable>
+          <Text style={styles.placeholder}>{t("Search city services")}</Text>
+        </DashboardButton>
         <View style={{ gap: 16 }}>
           <View style={styles.row}>
-            <Text accessibilityRole="header" style={styles.title}>Services</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="View all services" hitSlop={10}
+            <Text accessibilityRole="header" style={styles.title}>{t("Services")}</Text>
+            <DashboardButton accessibilityLabel={t("View all services")} hitSlop={10}
               onPress={() => router.navigate({ pathname: "/services", params: { category: "All" } })}>
-              <Text style={styles.link}>View all  ›</Text>
-            </Pressable>
+              <Text style={styles.link}>{t("View all")}  ›</Text>
+            </DashboardButton>
           </View>
           <View style={styles.services}>
             {categories.map(([label, source]) => (
-              <Pressable key={label} accessibilityRole="button"
+              <DashboardButton key={label}
                 onPress={() => router.navigate({ pathname: "/services", params: { category: label } })}
-                style={({ pressed }) => [styles.service, pressed && styles.pressed, available < 310 && { flexBasis: "33%" }]}>
+                style={[styles.service, available < 310 && { flexBasis: "33%" }]}>
                 <View style={[styles.circle, { width: diameter, height: diameter }]}>
                   <Image source={source} style={{ width: "57%", height: "57%" }} />
                 </View>
-                <Text style={styles.caption}>{label}</Text>
-              </Pressable>
+                <Text style={styles.caption}>{t(label)}</Text>
+              </DashboardButton>
             ))}
           </View>
         </View>
         <View style={[styles.cards, singleColumn && { flexDirection: "column" }]}>
-          <Pressable accessibilityRole="button" onPress={() => setSheet({ panel: "weather", visible: true })}
-            style={({ pressed }) => [styles.weather, pressed && styles.pressed, singleColumn && { width: "100%" }]}>
+          <DashboardButton onPress={() => setSheet({ panel: "weather", visible: true })}
+            style={[styles.weather, singleColumn && { width: "100%" }]}>
             <Image source={require("@/assets/images/weather.png")} style={{ width: compact ? 70 : 88, aspectRatio: 1 }} />
             <View>
               <Text style={styles.temperature}>{weather.temperature}</Text>
               <Text style={styles.city}>{weather.city}</Text>
-              <Text style={styles.conditions}>{weather.conditions}</Text>
+              <Text style={styles.conditions}>{t(weather.conditions)}</Text>
             </View>
-          </Pressable>
+          </DashboardButton>
           <View style={[styles.actions, singleColumn && { width: "100%" }]}>
-            <Pressable accessibilityRole="button" onPress={() => router.navigate("/requests")}
-              style={({ pressed }) => [styles.action, stack && styles.stacked, pressed && styles.pressed, { backgroundColor: colors.requests }]}>
-              <Text style={styles.label}>My Requests</Text>
+            <DashboardButton onPress={() => router.navigate("/requests")}
+              style={[styles.action, stack && styles.stacked, { backgroundColor: colors.requests }]}>
+              <Text style={styles.label}>{t("My Requests")}</Text>
               <Image source={require("@/assets/images/requests.png")} style={[styles.art, stack && { width: 54 }]} />
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => setSheet({ panel: "hotlines", visible: true })}
-              style={({ pressed }) => [styles.action, stack && styles.stacked, pressed && styles.pressed, { backgroundColor: colors.hotlines }]}>
-              <Text style={styles.label}>Emergency Hotlines</Text>
+            </DashboardButton>
+            <DashboardButton accessibilityLabel={t("Emergency Hotlines")} onPress={() => setSheet({ panel: "hotlines", visible: true })}
+              style={[styles.action, stack && styles.stacked, { backgroundColor: colors.hotlines }]}>
+              <Text style={styles.label}>{isFilipino ? t("Emergency") : t("Emergency Hotlines")}</Text>
               <Image source={require("@/assets/images/hotlines.png")} style={[styles.art, stack && { width: 54 }]} />
-            </Pressable>
+            </DashboardButton>
           </View>
         </View>
       </ScrollView>
@@ -97,7 +100,6 @@ export default function Home() {
 }
 
 const useStyles = themed((colors) => StyleSheet.create({
-  pressed: { opacity: 0.6 },
   screen: { flex: 1, backgroundColor: colors.surface },
   page: { width: "100%", maxWidth: 580, alignSelf: "center", paddingHorizontal: 18, paddingTop: 12, paddingBottom: 38, flexGrow: 1 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" },
