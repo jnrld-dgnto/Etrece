@@ -20,7 +20,7 @@ function comingSoon() {
 }
 
 export default function SignIn() {
-  const { signIn } = useSession();
+  const { signIn, clearSignOut, signedOut } = useSession();
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -67,7 +67,7 @@ export default function SignIn() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"
-          onPress={() => router.dismissTo("/")}
+          onPress={() => { if (signedOut) clearSignOut(); else router.dismissTo("/"); }}
           style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
         >
           <SymbolView

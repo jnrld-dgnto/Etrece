@@ -1,3 +1,4 @@
+import { themed, usePalette } from "@/hooks/use-palette";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
@@ -7,12 +8,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { categories } from "@/constants/service-categories";
 import { type Category, findServices, services } from "@/constants/services";
-import { colors, fontFamily } from "@/constants/theme";
+import { fontFamily } from "@/constants/theme";
 
 const filters = ["All", ...categories.map(([name]) => name)] as const;
 const searchIcon = require("@/assets/images/dashboard/search.svg");
 
 function Filters({ selected }: { selected: Category | "All" }) {
+  const styles = useStyles();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const positions = useRef<Record<string, number>>({});
   useEffect(() => {
@@ -41,6 +43,8 @@ export function Directory({ searching = false, category = "All" }: {
   searching?: boolean;
   category?: Category | "All";
 }) {
+  const styles = useStyles();
+  const colors = usePalette();
   const [query, setQuery] = useState("");
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const suggestions = searching && !query.trim();
@@ -62,7 +66,7 @@ export function Directory({ searching = false, category = "All" }: {
             {!searching && <Text accessibilityRole="header" style={styles.heading}>Services</Text>}
             {searching ? (
               <View style={styles.field}>
-                <Image source={searchIcon} style={styles.icon} />
+                <Image source={searchIcon} tintColor={colors.accent} style={styles.icon} />
                 <TextInput ref={input} autoFocus accessibilityLabel="Search city services"
                   placeholder="Search city services" placeholderTextColor={colors.muted}
                   value={query} onChangeText={setQuery} returnKeyType="search"
@@ -77,7 +81,7 @@ export function Directory({ searching = false, category = "All" }: {
             ) : (
               <Pressable accessibilityRole="button" onPress={() => router.push("/search")}
                 style={({ pressed }) => [styles.field, pressed && styles.pressed]}>
-                <Image source={searchIcon} style={styles.icon} />
+                <Image source={searchIcon} tintColor={colors.accent} style={styles.icon} />
                 <Text style={[styles.input, { color: colors.muted }]}>Search city services</Text>
               </Pressable>
             )}
@@ -110,22 +114,22 @@ export function Directory({ searching = false, category = "All" }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   list: { width: "100%", maxWidth: 600, alignSelf: "center" },
   content: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 48 },
   header: { gap: 18, marginBottom: 20 },
   heading: { fontFamily, fontSize: 28, fontWeight: "700", color: colors.text },
-  field: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#F5F8FE", borderColor: "#CEDCF0", borderWidth: 1, borderRadius: 15, paddingLeft: 14, paddingRight: 4, minHeight: 54 },
+  field: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.field, borderColor: colors.divider, borderWidth: 1, borderRadius: 15, paddingLeft: 14, paddingRight: 4, minHeight: 54 },
   icon: { width: 23, height: 23 },
   input: { flex: 1, fontFamily, fontSize: 16, color: colors.text, paddingVertical: 12 },
   clear: { width: 44, minHeight: 44, justifyContent: "center", alignItems: "center" },
   filters: { gap: 8 },
   chip: { backgroundColor: colors.canvas, borderRadius: 24, paddingHorizontal: 16, minHeight: 44, justifyContent: "center" },
-  active: { backgroundColor: colors.accent },
+  active: { backgroundColor: "#155BD6" },
   chipText: { fontFamily, fontWeight: "600", fontSize: 14, color: colors.text },
   item: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 18, borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
   name: { fontFamily, fontWeight: "600", color: colors.text, fontSize: 17 },
   meta: { fontFamily, color: colors.muted, fontSize: 14 },
   pressed: { opacity: 0.65 },
-});
+}));

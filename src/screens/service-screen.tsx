@@ -1,11 +1,13 @@
+import { themed } from "@/hooks/use-palette";
 import { useLocalSearchParams } from "expo-router";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { services } from "@/constants/services";
-import { buttonStyles, colors, fontFamily } from "@/constants/theme";
+import { buttonStyles, fontFamily } from "@/constants/theme";
 
 export default function ServiceDetails() {
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const service = services.find((entry) => entry.id === id);
   if (!service) {
@@ -40,10 +42,10 @@ export default function ServiceDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { gap: 20, padding: 20, maxWidth: 600, width: "100%", alignSelf: "center" },
   title: { fontFamily, fontWeight: "700", color: colors.text, fontSize: 26 },
   label: { fontFamily, fontWeight: "600", color: colors.text, fontSize: 18 },
   body: { fontFamily, color: colors.muted, fontSize: 16, lineHeight: 24 },
-});
+}));

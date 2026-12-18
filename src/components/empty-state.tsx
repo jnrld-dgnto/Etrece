@@ -1,12 +1,14 @@
+import { usePalette } from "@/hooks/use-palette";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
-import { colors, fontFamily } from "@/constants/theme";
+import { fontFamily } from "@/constants/theme";
 
 export function EmptyState({ title, message, icon }: {
   title: string;
   message: string;
   icon: number;
 }) {
+  const colors = usePalette();
   return (
     <View accessibilityLiveRegion="polite" style={{ alignItems: "center", padding: 24, gap: 10 }}>
       <View style={{ backgroundColor: colors.canvas, padding: 20, borderRadius: 40 }}>

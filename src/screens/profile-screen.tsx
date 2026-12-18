@@ -1,21 +1,17 @@
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors, fontFamily } from "@/constants/theme";
+import { avatars } from "@/constants/resident";
 import { useSession } from "@/context/session-context";
+import { useProfileStyles } from "./profile-styles";
 
 export default function Profile() {
-  const { session, signOut } = useSession();
+  const { profile, signOut } = useSession();
   const [busy, setBusy] = useState(false);
+  const styles = useProfileStyles();
+
   const [error, setError] = useState("");
 
   async function logout() {
@@ -24,76 +20,61 @@ export default function Profile() {
     try {
       await signOut();
     } catch {
-      setError("Couldn’t clear your saved session. Please try again.");
       setBusy(false);
+      setError("Could not log out. Check device storage and try again.");
     }
   }
 
-  const theme =
-    useColorScheme() === "dark"
-      ? {
-          canvas: "#0B1220",
-          surface: "#151F32",
-          text: "#F4F8FF",
-          error: "#FFA6AA",
-        }
-      : colors;
+  function confirmLogout() {
+    const message = "Your demo profile and settings will reset on this device.";
+    if (Platform.OS === "web") {
+      if (window.confirm("Log out? " + message)) void logout();
+      return;
+    }
+    Alert.alert("Log out?", message, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Log out", style: "destructive", onPress: logout },
+    ]);
+  }
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.page}>
-        <View style={[styles.card, { backgroundColor: theme.surface }]}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.title, { color: theme.text }]}
-          >
-            Welcome, {session}
-          </Text>
-          <Link href="/(tabs)/settings" style={[styles.link, { color: theme.text }]}>Settings</Link>
-          <Link href="/(tabs)/about" style={[styles.link, { color: theme.text }]}>About</Link>
-          {error ? (
-            <Text role="alert" style={[styles.error, { color: theme.error }]}>
-              {error}
-            </Text>
-          ) : null}
-          <Pressable
-            testID="Logout"
-            accessibilityRole="button"
-            disabled={busy}
-            accessibilityState={{ busy, disabled: busy }}
-            onPress={logout}
-            style={({ pressed }) => [
-              buttonStyles.button,
-              pressed && buttonStyles.pressed,
-              busy && buttonStyles.disabled,
-            ]}
-          >
-            <Text style={buttonStyles.label}>
-              {busy ? "Logging out…" : "Logout"}
-            </Text>
+        <Text accessibilityRole="header" style={styles.title}>Profile</Text>
+        <View style={styles.hero}>
+          <Text style={styles.avatar}>{avatars[profile.avatar]}</Text>
+          <Text style={styles.name}>{profile.name}</Text>
+          <Text style={styles.hint}>Brgy. {profile.barangay}, Trece Martires City</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push("/edit-profile")}
+            style={({ pressed }) => [styles.center, pressed && styles.pressed]}>
+            <Text style={styles.link}>Edit profile</Text>
           </Pressable>
         </View>
+        <View style={styles.group}>
+          {[
+            ["Email", profile.email], ["Mobile number", profile.mobile], ["Complete address", profile.address],
+          ].map(([label, value], index) => (
+            <View key={label} style={[styles.field, index > 0 && styles.divider]}>
+              <Text style={styles.hint}>{label}</Text>
+              <Text selectable style={styles.label}>{value}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.group}>
+          {([["Settings", "/settings"], ["About", "/about"]] as const).map(([label, href], index) => (
+            <Pressable key={href} accessibilityRole="link" onPress={() => router.push(href)}
+              style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && styles.pressed]}>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={styles.link}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+        {!!error && <Text role="alert" style={styles.error}>{error}</Text>}
+        <Pressable testID="Logout" accessibilityRole="button" disabled={busy} onPress={confirmLogout}
+          style={({ pressed }) => [styles.center, pressed && styles.pressed]}>
+          <Text style={[styles.error, { fontWeight: "600" }]}>{busy ? "Logging out…" : "Log out"}</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  page: {
-    flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 32,
-    paddingHorizontal: 16,
-  },
-  card: {
-    width: "100%",
-    maxWidth: 432,
-    padding: 26,
-    borderRadius: 26,
-    gap: 22,
-    boxShadow: "0 14px 42px rgba(23, 58, 117, 0.10)",
-  },
-  link: { fontFamily, fontSize: 16, paddingVertical: 12 },
-  title: { fontFamily, fontSize: 24, fontWeight: "700", letterSpacing: -1 },
-  error: { fontFamily, fontSize: 14 },
-});

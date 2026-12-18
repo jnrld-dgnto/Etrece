@@ -29,14 +29,24 @@ export function useStorageState(key: string) {
       }
     }
     void load();
+    if (Platform.OS !== "web") return;
+    function sync(event: StorageEvent) {
+      if (event.key === key || event.key === null) void load();
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, [key]);
 
   const save = useCallback(
     async (next: string | null) => {
+      if (Platform.OS === "web" && localStorage.getItem(key) !== value) {
+        setValue(localStorage.getItem(key));
+        throw new Error("Session changed in another tab");
+      }
       await setStorageItemAsync(key, next);
       setValue(next);
     },
-    [key],
+    [key, value],
   );
 
   return [[value === undefined, value ?? null], save] as const;
