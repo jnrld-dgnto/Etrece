@@ -1,95 +1,115 @@
-import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Image } from "expo-image";
+import { StatusBar } from "expo-status-bar";
+import { router } from "expo-router";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors, fontFamily } from "@/constants/theme";
-import { useSession } from "@/context/session-context";
+import { categories } from "@/constants/service-categories";
+import { colors, fontFamily } from "@/constants/theme";
 
 export default function Home() {
-  const { session, signOut } = useSession();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { width, height, fontScale } = useWindowDimensions();
+  const compact = height < 760;
+  const available = Math.min(width, 580) / fontScale;
+  const singleColumn = available < 350;
+  const stack = !singleColumn && available < 390;
+  const diameter = Math.min(66, Math.floor((width - 68) / 5));
 
-  async function logout() {
-    setBusy(true);
-    setError("");
-    try {
-      await signOut();
-    } catch {
-      setError("Couldn’t clear your saved session. Please try again.");
-      setBusy(false);
-    }
-  }
-
-  const theme =
-    useColorScheme() === "dark"
-      ? {
-          canvas: "#0B1220",
-          surface: "#151F32",
-          text: "#F4F8FF",
-          error: "#FFA6AA",
-        }
-      : colors;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.canvas }}>
-      <ScrollView contentContainerStyle={styles.page}>
-        <View style={[styles.card, { backgroundColor: theme.surface }]}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.title, { color: theme.text }]}
-          >
-            Welcome, {session}
-          </Text>
-          {error ? (
-            <Text role="alert" style={[styles.error, { color: theme.error }]}>
-              {error}
-            </Text>
-          ) : null}
-          <Pressable
-            testID="Logout"
-            accessibilityRole="button"
-            disabled={busy}
-            accessibilityState={{ busy, disabled: busy }}
-            onPress={logout}
-            style={({ pressed }) => [
-              buttonStyles.button,
-              pressed && buttonStyles.pressed,
-              busy && buttonStyles.disabled,
-            ]}
-          >
-            <Text style={buttonStyles.label}>
-              {busy ? "Logging out…" : "Logout"}
-            </Text>
-          </Pressable>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+      <StatusBar style="dark" />
+      <ScrollView contentContainerStyle={[styles.page, { gap: compact ? 16 : 24 }]}>
+        <View style={[styles.header, available < 305 && styles.stackedHeader]}>
+          <Text style={styles.logo}><Text style={{ color: "#DA9200" }}>e</Text>Trece</Text>
+          <View style={styles.greeting}>
+            <Text accessibilityRole="header" style={styles.heading}>Mabuhay, Juan!</Text>
+            <View style={styles.inline}>
+              <Image source={require("@/assets/images/dashboard/pin.svg")} style={{ width: 15, height: 15 }} />
+              <Text style={styles.location}>Brgy. San Agustin, Trece Martires City</Text>
+            </View>
+          </View>
+        </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/search")}
+          style={({ pressed }) => [styles.search, pressed && styles.pressed]}>
+          <Image source={require("@/assets/images/dashboard/search.svg")} style={styles.icon} />
+          <Text style={styles.placeholder}>Search city services</Text>
+        </Pressable>
+        <View style={{ gap: 16 }}>
+          <View style={styles.row}>
+            <Text accessibilityRole="header" style={styles.title}>Services</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="View all services" hitSlop={10}
+              onPress={() => router.navigate({ pathname: "/services", params: { category: "All" } })}>
+              <Text style={styles.link}>View all  ›</Text>
+            </Pressable>
+          </View>
+          <View style={styles.services}>
+            {categories.map(([label, source]) => (
+              <Pressable key={label} accessibilityRole="button"
+                onPress={() => router.navigate({ pathname: "/services", params: { category: label } })}
+                style={({ pressed }) => [styles.service, pressed && styles.pressed, available < 310 && { flexBasis: "33%" }]}>
+                <View style={[styles.circle, { width: diameter, height: diameter }]}>
+                  <Image source={source} style={{ width: "57%", height: "57%" }} />
+                </View>
+                <Text style={styles.caption}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        <View style={[styles.cards, singleColumn && { flexDirection: "column" }]}>
+          <View style={[styles.weather, singleColumn && { width: "100%" }]}>
+            <Image source={require("@/assets/images/weather.png")} style={{ width: compact ? 70 : 88, aspectRatio: 1 }} />
+            <View>
+              <Text style={styles.temperature}>29°C</Text>
+              <Text style={styles.city}>Trece Martires City</Text>
+              <Text style={styles.conditions}>Partly cloudy</Text>
+            </View>
+          </View>
+          <View style={[styles.actions, singleColumn && { width: "100%" }]}>
+            <View style={[styles.action, stack && styles.stacked, { backgroundColor: "#EDF1FF" }]}>
+              <Text style={styles.label}>My Requests</Text>
+              <Image source={require("@/assets/images/requests.png")} style={[styles.art, stack && { width: 54 }]} />
+            </View>
+            <View style={[styles.action, stack && styles.stacked, { backgroundColor: "#FFEBEB" }]}>
+              <Text style={styles.label}>Emergency Hotlines</Text>
+              <Image source={require("@/assets/images/hotlines.png")} style={[styles.art, stack && { width: 54 }]} />
+            </View>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+const base = { fontFamily, color: colors.text };
 const styles = StyleSheet.create({
-  page: {
-    flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 32,
-    paddingHorizontal: 16,
-  },
-  card: {
-    width: "100%",
-    maxWidth: 432,
-    padding: 26,
-    borderRadius: 26,
-    gap: 22,
-    boxShadow: "0 14px 42px rgba(23, 58, 117, 0.10)",
-  },
-  title: { fontFamily, fontSize: 24, fontWeight: "700", letterSpacing: -1 },
-  error: { fontFamily, fontSize: 14 },
+  pressed: { opacity: 0.6 },
+  screen: { flex: 1, backgroundColor: "white" },
+  page: { width: "100%", maxWidth: 580, alignSelf: "center", paddingHorizontal: 18, paddingTop: 12, paddingBottom: 38, flexGrow: 1 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" },
+  inline: { flexDirection: "row", alignItems: "center", gap: 5 },
+  logo: { ...base, fontWeight: "700", fontSize: 30, letterSpacing: -1.5, color: colors.accent },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 6 },
+  stackedHeader: { flexDirection: "column", alignItems: "stretch" },
+  greeting: { alignItems: "flex-end", flexShrink: 1, gap: 4 },
+  icon: { width: 24, height: 24 },
+  heading: { ...base, fontSize: 18, fontWeight: "700", letterSpacing: -0.4, textAlign: "right" },
+  location: { ...base, fontSize: 12, flexShrink: 1, textAlign: "right" },
+  search: { flexDirection: "row", gap: 12, alignItems: "center", borderRadius: 15, borderWidth: 1, borderColor: "#CEDCF0", padding: 14, backgroundColor: "#F5F8FE" },
+  placeholder: { ...base, flexShrink: 1, fontSize: 16, color: colors.muted },
+  title: { ...base, fontSize: 22, fontWeight: "700", letterSpacing: -0.6 },
+  link: { ...base, fontSize: 15, fontWeight: "600", color: colors.accent },
+  services: { flexDirection: "row", marginHorizontal: -6, flexWrap: "wrap" },
+  service: { flexGrow: 1, flexBasis: "20%", alignItems: "center", gap: 9 },
+  circle: { backgroundColor: "#E8F2FF", alignItems: "center", justifyContent: "center", borderRadius: 40 },
+  caption: { ...base, fontWeight: "500", fontSize: 13, textAlign: "center", width: "100%" },
+  cards: { flexDirection: "row", gap: 10, flexGrow: 1, flexShrink: 0 },
+  weather: { flexGrow: 1, width: "43%", backgroundColor: "#E0EFFF", borderRadius: 20, padding: 16, justifyContent: "space-evenly", gap: 8 },
+  temperature: { ...base, fontSize: 36, fontWeight: "700", letterSpacing: -1.4 },
+  city: { ...base, fontSize: 17, fontWeight: "700" },
+  conditions: { ...base, marginTop: 5, fontSize: 14, color: "#455F83" },
+  actions: { flexGrow: 1, width: "53%", gap: 10 },
+  action: { flexGrow: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 20, padding: 12, minHeight: 98 },
+  stacked: { flexDirection: "column-reverse", gap: 4, justifyContent: "center" },
+  label: { ...base, fontSize: 15, fontWeight: "700", flexShrink: 1, letterSpacing: -0.4 },
+  art: { width: "36%", maxWidth: 86, aspectRatio: 1 },
 });
