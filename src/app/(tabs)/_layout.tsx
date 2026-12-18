@@ -1,9 +1,10 @@
+import { themed, usePalette } from "@/hooks/use-palette";
 import { Tabs } from "expo-router";
 import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors, fontFamily } from "@/constants/theme";
+import { fontFamily } from "@/constants/theme";
 
 const tabs = [
   { label: "Home", icon: require("@/assets/images/dashboard/home.svg"), route: "index" },
@@ -14,6 +15,8 @@ const tabs = [
 ];
 
 export default function TabLayout() {
+  const colors = usePalette();
+  const styles = useStyles();
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
@@ -48,17 +51,15 @@ export default function TabLayout() {
       <Tabs.Screen name="digital-id" />
       <Tabs.Screen name="requests" />
       <Tabs.Screen name="profile" />
-      <Tabs.Screen name="about" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
 }
 
-const styles = StyleSheet.create({
-  bar: { backgroundColor: "white", flexDirection: "row", borderTopWidth: 1, borderTopColor: "#DDE5EF" },
+const useStyles = themed((colors) => StyleSheet.create({
+  bar: { backgroundColor: colors.surface, flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.divider },
   tab: { flex: 1, alignItems: "center", paddingBottom: 9, gap: 4 },
   normal: { marginTop: 11, width: 25, height: 25 },
-  raised: { marginTop: -22, width: 58, height: 58, backgroundColor: colors.accent, borderRadius: 29, padding: 14, boxShadow: "0 4px 10px #155BD633" },
+  raised: { marginTop: -22, width: 58, height: 58, backgroundColor: "#155BD6", borderRadius: 29, padding: 14, boxShadow: "0 4px 10px #155BD633" },
   icon: { width: "100%", height: "100%" },
   caption: { fontFamily, fontSize: 12, fontWeight: "600", textAlign: "center" },
-});
+}));

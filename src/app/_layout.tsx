@@ -1,3 +1,4 @@
+import { usePalette } from "@/hooks/use-palette";
 import { Stack } from "expo-router";
 
 import { SplashScreenController } from "@/components/splash-screen-controller";
@@ -15,18 +16,22 @@ export default function Root() {
 }
 
 function RootLayout() {
-  const { session, isLoading } = useSession();
+  const { session, isLoading, signedOut } = useSession();
+  const colors = usePalette();
   if (isLoading) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack key={session ?? "guest"} screenOptions={{ headerShown: false, headerStyle: { backgroundColor: colors.surface }, headerTintColor: colors.text, contentStyle: { backgroundColor: colors.surface }, statusBarStyle: colors.dark ? "light" : "dark" }}>
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="index" options={{ statusBarStyle: "light" }} />
+        <Stack.Screen name="index" options={{ statusBarStyle: signedOut ? "dark" : "light" }} />
         <Stack.Screen name="sign-in" options={{ statusBarStyle: "dark" }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings", headerBackTitle: "Profile" }} />
+        <Stack.Screen name="about" options={{ headerShown: true, title: "About", headerBackTitle: "Profile" }} />
+        <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "Edit profile", headerBackTitle: "Profile" }} />
         <Stack.Screen name="search" options={{ headerShown: true, title: "Search", headerBackTitle: "Back" }} />
         <Stack.Screen name="service" options={{ headerShown: true, title: "Service details", headerBackTitle: "Back" }} />
       </Stack.Protected>
