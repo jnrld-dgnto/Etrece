@@ -1,14 +1,21 @@
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { DashboardSheet, type DashboardPanel } from "@/components/dashboard-sheet";
+import { weather } from "@/constants/dashboard";
 import { categories } from "@/constants/service-categories";
 import { colors, fontFamily } from "@/constants/theme";
 
 export default function Home() {
   const { width, height, fontScale } = useWindowDimensions();
+  const [sheet, setSheet] = useState<{ panel: DashboardPanel; visible: boolean }>({
+    panel: "weather",
+    visible: false,
+  });
   const compact = height < 760;
   const available = Math.min(width, 580) / fontScale;
   const singleColumn = available < 350;
@@ -56,26 +63,30 @@ export default function Home() {
           </View>
         </View>
         <View style={[styles.cards, singleColumn && { flexDirection: "column" }]}>
-          <View style={[styles.weather, singleColumn && { width: "100%" }]}>
+          <Pressable accessibilityRole="button" onPress={() => setSheet({ panel: "weather", visible: true })}
+            style={({ pressed }) => [styles.weather, pressed && styles.pressed, singleColumn && { width: "100%" }]}>
             <Image source={require("@/assets/images/weather.png")} style={{ width: compact ? 70 : 88, aspectRatio: 1 }} />
             <View>
-              <Text style={styles.temperature}>29°C</Text>
-              <Text style={styles.city}>Trece Martires City</Text>
-              <Text style={styles.conditions}>Partly cloudy</Text>
+              <Text style={styles.temperature}>{weather.temperature}</Text>
+              <Text style={styles.city}>{weather.city}</Text>
+              <Text style={styles.conditions}>{weather.conditions}</Text>
             </View>
-          </View>
+          </Pressable>
           <View style={[styles.actions, singleColumn && { width: "100%" }]}>
-            <View style={[styles.action, stack && styles.stacked, { backgroundColor: "#EDF1FF" }]}>
+            <Pressable accessibilityRole="button" onPress={() => router.navigate("/requests")}
+              style={({ pressed }) => [styles.action, stack && styles.stacked, pressed && styles.pressed, { backgroundColor: "#EDF1FF" }]}>
               <Text style={styles.label}>My Requests</Text>
               <Image source={require("@/assets/images/requests.png")} style={[styles.art, stack && { width: 54 }]} />
-            </View>
-            <View style={[styles.action, stack && styles.stacked, { backgroundColor: "#FFEBEB" }]}>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setSheet({ panel: "hotlines", visible: true })}
+              style={({ pressed }) => [styles.action, stack && styles.stacked, pressed && styles.pressed, { backgroundColor: "#FFEBEB" }]}>
               <Text style={styles.label}>Emergency Hotlines</Text>
               <Image source={require("@/assets/images/hotlines.png")} style={[styles.art, stack && { width: 54 }]} />
-            </View>
+            </Pressable>
           </View>
         </View>
       </ScrollView>
+      <DashboardSheet {...sheet} onClose={() => setSheet({ ...sheet, visible: false })} />
     </SafeAreaView>
   );
 }

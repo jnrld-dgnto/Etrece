@@ -1,14 +1,53 @@
-import { ScrollView } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { EmptyState } from "@/components/empty-state";
+
+import { sampleRequests } from "@/constants/dashboard";
+import { colors, fontFamily } from "@/constants/theme";
+
+const badges = {
+  Pending: { color: "#805000", backgroundColor: "#FFF2CD" },
+  Processing: { color: "#124BAE", backgroundColor: "#E5EFFF" },
+  Approved: { color: "#126240", backgroundColor: "#DDF7EA" },
+  Rejected: { color: "#A12536", backgroundColor: "#FFE8EB" },
+};
 
 export default function Requests() {
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: "white" }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
-        <EmptyState title="My Requests" message="Your requests will appear here."
-          icon={require("@/assets/images/dashboard/list.svg")} />
-      </ScrollView>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+      <FlatList
+        contentContainerStyle={styles.content}
+        data={sampleRequests}
+        keyExtractor={(item) => item.reference}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text accessibilityRole="header" style={styles.heading}>My Requests</Text>
+            <Text style={styles.detail}>Sample requests · Latest first</Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <View accessible style={styles.card}>
+            <View style={styles.row}>
+              <Text style={styles.name}>{item.service}</Text>
+              <Text style={[styles.badge, badges[item.status]]}>{item.status}</Text>
+            </View>
+            <Text selectable style={styles.reference}>{item.reference}</Text>
+            <Text style={styles.detail}>Submitted {item.submitted}</Text>
+          </View>
+        )}
+      />
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.surface },
+  content: { width: "100%", maxWidth: 600, alignSelf: "center", padding: 18, paddingBottom: 48, gap: 14 },
+  header: { gap: 6, marginBottom: 10 },
+  heading: { fontFamily, fontSize: 28, fontWeight: "700", color: colors.text },
+  card: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: "#DCE5F2", gap: 6 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 },
+  name: { fontFamily, fontSize: 17, fontWeight: "600", color: colors.text },
+  badge: { fontFamily, fontSize: 13, fontWeight: "600", borderRadius: 12, overflow: "hidden", paddingHorizontal: 10, paddingVertical: 5 },
+  reference: { fontFamily, fontWeight: "500", fontSize: 14, color: colors.text },
+  detail: { fontFamily, fontSize: 14, color: colors.muted },
+});
