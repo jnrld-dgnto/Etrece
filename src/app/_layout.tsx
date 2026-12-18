@@ -27,6 +27,8 @@ function RootLayout() {
 
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="search" options={{ headerShown: true, title: "Search", headerBackTitle: "Back" }} />
+        <Stack.Screen name="service" options={{ headerShown: true, title: "Service details", headerBackTitle: "Back" }} />
       </Stack.Protected>
     </Stack>
   );
