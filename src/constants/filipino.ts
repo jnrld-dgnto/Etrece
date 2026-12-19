@@ -1,5 +1,12 @@
 export const filipino = {
   "Home": "Simula",
+  "Welcome to eTrece": "Maligayang pagdating sa eTrece",
+  "City services": "Serbisyo ng lungsod",
+  "Featured eTrece Services": "Tampok na Serbisyo ng eTrece",
+  "Weather details": "Detalye ng panahon",
+  "View details": "Mga detalye",
+  "View requests": "Mga kahilingan",
+  "View hotlines": "Mga hotline",
   "Services": "Serbisyo",
   "Digital ID": "Digital ID",
   "Requests": "Kahilingan",
