@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { avatars } from "@/constants/resident";
+import { ResidentAvatar } from "@/components/resident-avatar";
 import { useSession } from "@/context/session-context";
 import { useProfileStyles } from "./profile-styles";
 
@@ -44,7 +44,7 @@ export default function Profile() {
       <ScrollView contentContainerStyle={styles.page}>
         <Text accessibilityRole="header" style={styles.title}>{t("Profile")}</Text>
         <View style={styles.hero}>
-          <Text style={styles.avatar}>{avatars[profile.avatar]}</Text>
+          <ResidentAvatar id={profile.avatar} size={60} />
           <Text style={styles.name}>{profile.name}</Text>
           <Text style={styles.hint}>Brgy. {profile.barangay}, Trece Martires City</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/edit-profile")}

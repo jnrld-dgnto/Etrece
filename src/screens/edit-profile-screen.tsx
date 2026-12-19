@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ResidentAvatar } from "@/components/resident-avatar";
 import { avatars } from "@/constants/resident";
 import { buttonStyles } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
@@ -55,12 +56,13 @@ export default function EditProfile() {
         <Text style={styles.hint}>{t("Use sample details only. Edits stay on this device until logout.")}</Text>
         <Text style={styles.heading}>{t("Choose an avatar")}</Text>
         <View style={styles.choices}>
-          {avatars.map((avatar, index) => (
-            <Pressable key={avatar} accessibilityRole="radio" accessibilityLabel={t("Avatar {number}").replace("{number}", String(index + 1))}
-              accessibilityState={{ checked: draft.avatar === index }} disabled={busy}
-              onPress={() => setDraft({ ...draft, avatar: index })}
-              style={[styles.choice, draft.avatar === index && styles.selected]}>
-              <Text style={{ fontSize: 30 }}>{avatar}</Text>
+          {avatars.map(({ id }, index) => (
+            <Pressable key={id} accessibilityRole="radio"
+              accessibilityLabel={t("Avatar {number}").replace("{number}", String(index + 1))}
+              accessibilityState={{ checked: draft.avatar === id }} disabled={busy}
+              onPress={() => setDraft({ ...draft, avatar: id })}
+              style={[styles.choice, draft.avatar === id && styles.selected]}>
+              <ResidentAvatar id={id} size={36} />
             </Pressable>
           ))}
         </View>

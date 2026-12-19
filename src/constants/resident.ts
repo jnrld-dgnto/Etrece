@@ -1,4 +1,14 @@
-export const avatars = ["🧑🏻", "👩🏽", "👨🏽", "👩🏻‍🦱", "👨🏻‍🦳", "👩🏽‍🦳"] as const;
+// IDs are persisted independently of picker order. IDs 1–6 belonged to retired emojis.
+export const avatars = [
+  { id: 0, name: "city" },
+  { id: 12, name: "varsity" },
+  { id: 7, name: "coral" },
+  { id: 8, name: "lilac" },
+  { id: 9, name: "emerald" },
+  { id: 10, name: "amber" },
+  { id: 11, name: "navy" },
+] as const;
+export type Portrait = (typeof avatars)[number]["name"];
 export const appearances = ["System default", "Light", "Dark"] as const;
 export const languages = ["English", "Filipino"] as const;
 
@@ -44,7 +54,7 @@ export function readResident(raw: string | null): Resident | null {
       if (typeof value === "string" && value.trim()) profile[key] = value.trim();
     }
     const avatar = data.profile?.avatar;
-    if (Number.isInteger(avatar) && avatars[avatar]) profile.avatar = avatar;
+    if (avatars.some(({ id }) => id === avatar)) profile.avatar = avatar;
     const saved = data.settings;
     if (appearances.includes(saved?.appearance)) settings.appearance = saved.appearance;
     if (languages.includes(saved?.language)) settings.language = saved.language;
