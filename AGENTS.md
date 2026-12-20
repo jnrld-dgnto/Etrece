@@ -16,7 +16,7 @@ Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 npx @expo/agent-cli install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
 npx @expo/agent-cli start              # start the dev server
 npx @expo/agent-cli lint               # lint
-npx tsc --noEmit            # typecheck
+npx @expo/agent-cli typecheck          # typecheck
 npx @expo/agent-cli doctor             # diagnose dependency and config issues
 npx @expo/agent-cli install --fix      # fix incompatible package versions
 ```
@@ -28,6 +28,13 @@ Run lint and typecheck before declaring any task done.
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
+
+## Styling
+
+- In each screen, component, or layout that needs styles, import `StyleSheet` from `react-native` and declare one module-level `const styles = StyleSheet.create({ ... });` at the bottom of the same file.
+- Reference `styles` directly. Avoid `useStyles()`, `themed()`, and stylesheet creation inside render functions. Keep local styles with their owner and avoid separate style files.
+- Reuse colors, typography, and sizing from `@/constants/theme`. Keep shared layout rules in the base style and apply only the differences for dark mode or interaction states with style arrays. Use `usePalette()` for the current appearance and color props such as `tintColor`.
+- Files that only forward a route or render an already styled component can omit the stylesheet.
 
 ## Building with EAS
 

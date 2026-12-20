@@ -4,13 +4,12 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/empty-state";
-import { fontFamily, sizing } from "@/constants/theme";
-import { themed, usePalette } from "@/hooks/use-palette";
+import { darkColors, lightColors, fontFamily, sizing } from "@/constants/theme";
+import { usePalette } from "@/hooks/use-palette";
 
 import { services } from "./services-screen";
 
 export default function ServiceDetails() {
-  const styles = useStyles();
   const { dark, accent } = usePalette();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const service = services.find((entry) => entry.id === id);
@@ -34,18 +33,29 @@ export default function ServiceDetails() {
   ];
 
   return (
-    <SafeAreaView edges={["bottom", "left", "right"]} style={styles.screen}>
+    <SafeAreaView
+      edges={["bottom", "left", "right"]}
+      style={[styles.screen, dark && styles.darkSurface]}
+    >
       <ScrollView contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, dark && styles.darkText]}
+        >
           {service.name}
         </Text>
-        <Text style={styles.body}>{service.description}</Text>
+        <Text style={[styles.body, dark && styles.darkMuted]}>
+          {service.description}
+        </Text>
         {sections.map(([label, text]) => (
           <View key={label} style={styles.section}>
-            <Text accessibilityRole="header" style={styles.label}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.label, dark && styles.darkText]}
+            >
               {label}
             </Text>
-            <Text style={styles.body}>{text}</Text>
+            <Text style={[styles.body, dark && styles.darkMuted]}>{text}</Text>
           </View>
         ))}
         <Host
@@ -70,20 +80,32 @@ export default function ServiceDetails() {
   );
 }
 
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    section: { gap: 6 },
-    apply: { width: "100%" as const, height: sizing.controlHeight },
-    screen: { flex: 1, backgroundColor: colors.surface },
-    content: {
-      gap: 20,
-      padding: 20,
-      maxWidth: 600,
-      width: "100%",
-      alignSelf: "center",
-    },
-    title: { fontFamily, fontWeight: "700", color: colors.text, fontSize: 26 },
-    label: { fontFamily, fontWeight: "600", color: colors.text, fontSize: 18 },
-    body: { fontFamily, color: colors.muted, fontSize: 16, lineHeight: 24 },
-  }),
-);
+const styles = StyleSheet.create({
+  section: { gap: 6 },
+  apply: { width: "100%" as const, height: sizing.controlHeight },
+  screen: { flex: 1, backgroundColor: lightColors.surface },
+  content: {
+    gap: 20,
+    padding: 20,
+    maxWidth: 600,
+    width: "100%",
+    alignSelf: "center",
+  },
+  title: {
+    fontFamily,
+    fontWeight: "700",
+    color: lightColors.text,
+    fontSize: 26,
+  },
+  label: {
+    fontFamily,
+    fontWeight: "600",
+    color: lightColors.text,
+    fontSize: 18,
+  },
+  body: { fontFamily, color: lightColors.muted, fontSize: 16, lineHeight: 24 },
+
+  darkSurface: { backgroundColor: darkColors.surface },
+  darkText: { color: darkColors.text },
+  darkMuted: { color: darkColors.muted },
+});
