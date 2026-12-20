@@ -1,5 +1,4 @@
-import { useLanguage } from "@/hooks/use-language";
-import { LanguageToggle } from "@/components/language-toggle";
+import { Button, Host } from "@expo/ui";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ComponentRef, useRef, useState } from "react";
@@ -14,13 +13,14 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors, fontFamily } from "@/constants/theme";
+import { colors, fontFamily, sizing } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
 
+function comingSoon() {
+  Alert.alert("Coming soon");
+}
 
 export default function SignIn() {
-  const { t } = useLanguage();
-  function comingSoon() { Alert.alert(t("Coming soon")); }
   const { signIn, clearSignOut, signedOut } = useSession();
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [username, setUsername] = useState("");
@@ -44,17 +44,17 @@ export default function SignIn() {
       await signIn(username);
     } catch {
       setError(
-        t("Couldn’t save your session. Check device storage and try again."),
+        "Couldn’t save your session. Check device storage and try again.",
       );
       setBusy(false);
     }
   }
 
   function fieldStyle(name: string, invalid: boolean) {
-    const borderColor = focused === name ? colors.accent : "transparent";
     return [
       styles.field,
-      { borderColor: invalid ? colors.error : borderColor },
+      focused === name && styles.focused,
+      invalid && styles.invalid,
     ];
   }
 
@@ -65,11 +65,14 @@ export default function SignIn() {
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t("Back")} disabled={busy}
-          onPress={() => { if (signedOut) clearSignOut(); else router.dismissTo("/"); }}
+          accessibilityLabel="Back"
+          disabled={busy}
+          onPress={() => {
+            if (signedOut) clearSignOut();
+            else router.dismissTo("/");
+          }}
           style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
         >
           <SymbolView
@@ -82,27 +85,27 @@ export default function SignIn() {
             tintColor={colors.text}
           />
         </Pressable>
-        <LanguageToggle disabled={busy} />
-        </View>
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.title}>
-            {t("Sign in")}</Text>
+            Sign in
+          </Text>
           <Text style={styles.subtitle}>
-            {t("Sign in to access your Etrece account.")}</Text>
+            Sign in to access your Etrece account.
+          </Text>
         </View>
         <View style={styles.group}>
-          <Text style={styles.label}>{t("Username")}</Text>
+          <Text style={styles.label}>Username</Text>
           <View style={fieldStyle("username", missingName)}>
             <TextInput
               testID="username"
-              accessibilityLabel={t("Username")}
+              accessibilityLabel="Username"
               value={username}
               onChangeText={setUsername}
               editable={!busy}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardAppearance="light"
-              placeholder={t("Enter your username")}
+              placeholder="Enter your username"
               placeholderTextColor={colors.muted}
               style={styles.input}
               onFocus={() => setFocused("username")}
@@ -113,16 +116,17 @@ export default function SignIn() {
           </View>
           {missingName && (
             <Text role="alert" style={styles.error}>
-              {t("Enter a username.")}</Text>
+              Enter a username.
+            </Text>
           )}
         </View>
         <View style={styles.group}>
-          <Text style={styles.label}>{t("Password")}</Text>
+          <Text style={styles.label}>Password</Text>
           <View style={fieldStyle("password", missingPassword)}>
             <TextInput
               ref={passwordInput}
               testID="password"
-              accessibilityLabel={t("Password")}
+              accessibilityLabel="Password"
               value={password}
               onChangeText={setPassword}
               editable={!busy}
@@ -131,7 +135,7 @@ export default function SignIn() {
               autoCorrect={false}
               autoComplete="off"
               keyboardAppearance="light"
-              placeholder={t("Enter your password")}
+              placeholder="Enter your password"
               placeholderTextColor={colors.muted}
               style={styles.input}
               onFocus={() => setFocused("password")}
@@ -141,7 +145,7 @@ export default function SignIn() {
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={visible ? t("Hide password") : t("Show password")}
+              accessibilityLabel={visible ? "Hide password" : "Show password"}
               onPress={() => setVisible(!visible)}
               style={styles.toggle}
             >
@@ -162,7 +166,8 @@ export default function SignIn() {
           </View>
           {missingPassword && (
             <Text role="alert" style={styles.error}>
-              {t("Enter a password.")}</Text>
+              Enter a password.
+            </Text>
           )}
         </View>
         <Pressable
@@ -170,38 +175,36 @@ export default function SignIn() {
           onPress={comingSoon}
           style={styles.forgot}
         >
-          <Text style={styles.link}>{t("Forgot Password")}</Text>
+          <Text style={styles.link}>Forgot Password</Text>
         </Pressable>
         {error ? (
           <Text role="alert" style={styles.error}>
             {error}
           </Text>
         ) : null}
-        <Pressable
-          testID="Sign In"
-          accessibilityRole="button"
-          disabled={busy}
-          accessibilityState={{ busy, disabled: busy }}
-          onPress={submit}
-          style={({ pressed }) => [
-            buttonStyles.button,
-            styles.action,
-            pressed && buttonStyles.pressed,
-            busy && buttonStyles.disabled,
-          ]}
+        <Host
+          matchContents={{ vertical: true }}
+          ignoreSafeArea="all"
+          colorScheme="light"
+          seedColor={colors.accent}
+          aria-busy={busy}
         >
-          <Text style={buttonStyles.label}>
-            {busy ? t("Signing in…") : t("Sign In")}
-          </Text>
-        </Pressable>
+          <Button
+            testID="Sign In"
+            label={busy ? "Signing in…" : "Sign In"}
+            disabled={busy}
+            onPress={submit}
+            style={styles.action}
+          />
+        </Host>
         <View style={styles.signup}>
-          <Text style={styles.prompt}>{t("Don’t have an account?")}</Text>
+          <Text style={styles.prompt}>Don’t have an account?</Text>
           <Pressable
             accessibilityRole="link"
             onPress={comingSoon}
             style={styles.create}
           >
-            <Text style={styles.link}>{t("Create Account")}</Text>
+            <Text style={styles.link}>Create Account</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -213,7 +216,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#F0F0F1" },
   content: {
     width: "100%",
-    maxWidth: 540,
+    maxWidth: sizing.formWidth,
     alignSelf: "center",
     paddingHorizontal: 22,
     paddingVertical: 16,
@@ -244,9 +247,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
+    borderColor: "transparent",
     borderRadius: 20,
     backgroundColor: colors.surface,
   },
+  focused: { borderColor: colors.accent },
+  invalid: { borderColor: colors.error },
   input: {
     flex: 1,
     color: colors.text,
@@ -268,7 +274,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: -16,
   },
-  action: { borderRadius: 20, minHeight: 56 },
+  action: {
+    width: "100%" as const,
+    height: sizing.controlHeight,
+    borderRadius: sizing.controlRadius,
+  },
   link: { color: colors.accent, fontFamily, fontSize: 14, fontWeight: "600" },
   signup: {
     flexDirection: "row",
