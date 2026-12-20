@@ -16,18 +16,18 @@ export function ResidentAvatar({
   size,
 }: {
   id: number;
-  size: keyof typeof sizes;
+  size: keyof typeof styles;
 }) {
   return (
     <Image
       source={portraits[id] ?? portraits[0]}
       accessible={false}
-      style={sizes[size]}
+      style={styles[size]}
     />
   );
 }
 
-const sizes = StyleSheet.create({
+const styles = StyleSheet.create({
   32: { width: 32, height: 32, borderRadius: 16 },
   36: { width: 36, height: 36, borderRadius: 18 },
   60: { width: 60, height: 60, borderRadius: 30 },

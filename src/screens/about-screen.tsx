@@ -5,8 +5,14 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { fontFamily, fontSize, sizing } from "@/constants/theme";
-import { themed } from "@/hooks/use-palette";
+import {
+  darkColors,
+  lightColors,
+  fontFamily,
+  fontSize,
+  sizing,
+} from "@/constants/theme";
+import { usePalette } from "@/hooks/use-palette";
 
 const faq = [
   [
@@ -41,7 +47,7 @@ const notices = [
 const reveal = FadeIn.duration(140).reduceMotion(ReduceMotion.System);
 
 export default function About() {
-  const styles = useStyles();
+  const { dark } = usePalette();
   const [expanded, setExpanded] = useState<string | null>(null);
   const [linkError, setLinkError] = useState(false);
 
@@ -55,31 +61,46 @@ export default function About() {
   }
 
   return (
-    <SafeAreaView edges={["bottom", "left", "right"]} style={styles.screen}>
+    <SafeAreaView
+      edges={["bottom", "left", "right"]}
+      style={[styles.screen, dark && styles.darkSurface]}
+    >
       <ScrollView contentContainerStyle={styles.page}>
-        <View style={styles.hero}>
-          <Text style={styles.title}>
+        <View style={[styles.hero, dark && styles.darkHero]}>
+          <Text style={[styles.title, dark && styles.darkAccent]}>
             <Text style={styles.initial}>e</Text>Trece
           </Text>
-          <Text style={styles.hint}>
+          <Text style={[styles.hint, dark && styles.darkMuted]}>
             Version {Constants.expoConfig?.version ?? "—"}
           </Text>
-          <Text style={[styles.label, styles.centerText]}>
+          <Text
+            style={[styles.label, dark && styles.darkText, styles.centerText]}
+          >
             City Government of Trece Martires
           </Text>
-          <Text style={[styles.hint, styles.centerText]}>
+          <Text
+            style={[styles.hint, dark && styles.darkMuted, styles.centerText]}
+          >
             Explore city services and track sample requests in this
             demonstration app for Trece Martires, Cavite.
           </Text>
         </View>
-        <Text accessibilityRole="header" style={styles.heading}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, dark && styles.darkText]}
+        >
           Frequently asked questions
         </Text>
-        <View style={styles.group}>
+        <View style={[styles.group, dark && styles.darkGroup]}>
           {faq.map(([question, answer], index) => {
             const open = expanded === question;
             return (
-              <View key={question} style={index > 0 && styles.divider}>
+              <View
+                key={question}
+                style={
+                  index > 0 && [styles.divider, dark && styles.darkDivider]
+                }
+              >
                 <Pressable
                   accessibilityRole="button"
                   aria-expanded={open}
@@ -89,49 +110,73 @@ export default function About() {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text style={[styles.label, styles.question]}>
+                  <Text
+                    style={[
+                      styles.label,
+                      dark && styles.darkText,
+                      styles.question,
+                    ]}
+                  >
                     {question}
                   </Text>
-                  <Text style={styles.link}>{open ? "−" : "+"}</Text>
+                  <Text style={[styles.link, dark && styles.darkAccent]}>
+                    {open ? "−" : "+"}
+                  </Text>
                 </Pressable>
                 {open && (
                   <Animated.View entering={reveal} style={styles.answer}>
-                    <Text style={styles.hint}>{answer}</Text>
+                    <Text style={[styles.hint, dark && styles.darkMuted]}>
+                      {answer}
+                    </Text>
                   </Animated.View>
                 )}
               </View>
             );
           })}
         </View>
-        <Text accessibilityRole="header" style={styles.heading}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, dark && styles.darkText]}
+        >
           For demo use only
         </Text>
-        <View style={styles.group}>
+        <View style={[styles.group, dark && styles.darkGroup]}>
           {notices.map(([title, body], index) => (
             <View
               key={title}
-              style={[styles.field, index > 0 && styles.divider]}
+              style={[
+                styles.field,
+                index > 0 && [styles.divider, dark && styles.darkDivider],
+              ]}
             >
-              <Text accessibilityRole="header" style={styles.label}>
+              <Text
+                accessibilityRole="header"
+                style={[styles.label, dark && styles.darkText]}
+              >
                 {title}
               </Text>
-              <Text style={styles.hint}>{body}</Text>
+              <Text style={[styles.hint, dark && styles.darkMuted]}>
+                {body}
+              </Text>
             </View>
           ))}
         </View>
-        <Text accessibilityRole="header" style={styles.heading}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, dark && styles.darkText]}
+        >
           Contact us
         </Text>
-        <View style={styles.group}>
+        <View style={[styles.group, dark && styles.darkGroup]}>
           <View style={styles.field}>
-            <Text style={styles.label}>
+            <Text style={[styles.label, dark && styles.darkText]}>
               For city services, contact City Hall.
             </Text>
-            <Text selectable style={styles.hint}>
+            <Text selectable style={[styles.hint, dark && styles.darkMuted]}>
               City Hall, Governor’s Drive, Brgy. San Agustin, Trece Martires
               City, Cavite
             </Text>
-            <Text selectable style={styles.label}>
+            <Text selectable style={[styles.label, dark && styles.darkText]}>
               (046) 419-1313
             </Text>
           </View>
@@ -141,13 +186,16 @@ export default function About() {
             style={({ pressed }) => [
               styles.row,
               styles.divider,
+              dark && styles.darkDivider,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.link}>Visit city website ↗</Text>
+            <Text style={[styles.link, dark && styles.darkAccent]}>
+              Visit city website ↗
+            </Text>
           </Pressable>
           {linkError && (
-            <Text role="alert" style={styles.error}>
+            <Text role="alert" style={[styles.error, dark && styles.darkError]}>
               Could not open the website.
             </Text>
           )}
@@ -157,78 +205,85 @@ export default function About() {
   );
 }
 
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.surface },
-    page: {
-      width: "100%",
-      maxWidth: sizing.pageWidth,
-      alignSelf: "center",
-      padding: sizing.pageInset,
-      paddingBottom: 52,
-      gap: sizing.sectionGap,
-    },
-    initial: { color: "#DA9200" },
-    centerText: { textAlign: "center" },
-    question: { flex: 1 },
-    answer: { paddingBottom: 16 },
-    title: {
-      fontFamily,
-      fontSize: 34,
-      color: colors.accent,
-      fontWeight: "700",
-      letterSpacing: -0.7,
-    },
-    group: {
-      borderRadius: sizing.cardRadius,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      paddingHorizontal: 16,
-    },
-    hero: {
-      borderRadius: 20,
-      padding: 18,
-      gap: 8,
-      backgroundColor: colors.canvas,
-      alignItems: "center",
-    },
-    heading: {
-      fontFamily,
-      color: colors.text,
-      fontWeight: "600",
-      fontSize: fontSize.heading,
-    },
-    label: {
-      fontFamily,
-      color: colors.text,
-      fontSize: fontSize.body,
-      fontWeight: "500",
-    },
-    hint: {
-      fontFamily,
-      color: colors.muted,
-      fontSize: fontSize.caption,
-      lineHeight: 20,
-    },
-    link: {
-      fontFamily,
-      color: colors.accent,
-      fontWeight: "600",
-      fontSize: fontSize.body,
-    },
-    field: { gap: 6, paddingVertical: 12 },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-      minHeight: 54,
-      paddingVertical: 8,
-    },
-    divider: {
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.divider,
-    },
-    error: { color: colors.error, fontFamily, fontSize: 15 },
-    pressed: { opacity: 0.6 },
-  }),
-);
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: lightColors.surface },
+  page: {
+    width: "100%",
+    maxWidth: sizing.pageWidth,
+    alignSelf: "center",
+    padding: sizing.pageInset,
+    paddingBottom: 52,
+    gap: sizing.sectionGap,
+  },
+  initial: { color: "#DA9200" },
+  centerText: { textAlign: "center" },
+  question: { flex: 1 },
+  answer: { paddingBottom: 16 },
+  title: {
+    fontFamily,
+    fontSize: 34,
+    color: lightColors.accent,
+    fontWeight: "700",
+    letterSpacing: -0.7,
+  },
+  group: {
+    borderRadius: sizing.cardRadius,
+    borderWidth: 1,
+    borderColor: lightColors.divider,
+    paddingHorizontal: 16,
+  },
+  hero: {
+    borderRadius: 20,
+    padding: 18,
+    gap: 8,
+    backgroundColor: lightColors.canvas,
+    alignItems: "center",
+  },
+  heading: {
+    fontFamily,
+    color: lightColors.text,
+    fontWeight: "600",
+    fontSize: fontSize.heading,
+  },
+  label: {
+    fontFamily,
+    color: lightColors.text,
+    fontSize: fontSize.body,
+    fontWeight: "500",
+  },
+  hint: {
+    fontFamily,
+    color: lightColors.muted,
+    fontSize: fontSize.caption,
+    lineHeight: 20,
+  },
+  link: {
+    fontFamily,
+    color: lightColors.accent,
+    fontWeight: "600",
+    fontSize: fontSize.body,
+  },
+  field: { gap: 6, paddingVertical: 12 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 54,
+    paddingVertical: 8,
+  },
+  divider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: lightColors.divider,
+  },
+  error: { color: lightColors.error, fontFamily, fontSize: 15 },
+  pressed: { opacity: 0.6 },
+
+  darkSurface: { backgroundColor: darkColors.surface },
+  darkAccent: { color: darkColors.accent },
+  darkGroup: { borderColor: darkColors.divider },
+  darkHero: { backgroundColor: darkColors.canvas },
+  darkText: { color: darkColors.text },
+  darkMuted: { color: darkColors.muted },
+  darkDivider: { borderTopColor: darkColors.divider },
+  darkError: { color: darkColors.error },
+});

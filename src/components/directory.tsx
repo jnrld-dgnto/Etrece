@@ -13,8 +13,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/empty-state";
-import { fontFamily } from "@/constants/theme";
-import { themed, usePalette } from "@/hooks/use-palette";
+import { darkColors, lightColors, fontFamily } from "@/constants/theme";
+import { usePalette } from "@/hooks/use-palette";
 import type { Category, Service } from "@/screens/services-screen";
 
 type Filter = Category | "All";
@@ -27,7 +27,7 @@ function Filters({
   filters: readonly Filter[];
   selected: Filter;
 }) {
-  const styles = useStyles();
+  const { dark } = usePalette();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const positions = useRef<Record<string, number>>({});
   useEffect(() => {
@@ -60,12 +60,17 @@ function Filters({
           onPress={() => router.setParams({ category: name })}
           style={({ pressed }) => [
             styles.chip,
+            dark && styles.darkChip,
             selected === name && styles.active,
             pressed && styles.pressed,
           ]}
         >
           <Text
-            style={[styles.chipText, selected === name && styles.activeText]}
+            style={[
+              styles.chipText,
+              dark && styles.darkText,
+              selected === name && styles.activeText,
+            ]}
           >
             {name}
           </Text>
@@ -101,7 +106,6 @@ export function Directory({
   searching?: boolean;
   category?: Filter;
 }) {
-  const styles = useStyles();
   const colors = usePalette();
   const [query, setQuery] = useState("");
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -112,7 +116,7 @@ export function Directory({
   return (
     <SafeAreaView
       edges={searching ? ["left", "right", "bottom"] : ["top", "left", "right"]}
-      style={styles.screen}
+      style={[styles.screen, colors.dark && styles.darkSurface]}
     >
       <FlatList
         style={styles.list}
@@ -125,12 +129,15 @@ export function Directory({
         ListHeaderComponent={
           <View style={styles.header}>
             {!searching && (
-              <Text accessibilityRole="header" style={styles.heading}>
+              <Text
+                accessibilityRole="header"
+                style={[styles.heading, colors.dark && styles.darkText]}
+              >
                 Services
               </Text>
             )}
             {searching ? (
-              <View style={styles.field}>
+              <View style={[styles.field, colors.dark && styles.darkField]}>
                 <Image
                   source={searchIcon}
                   tintColor={colors.accent}
@@ -146,7 +153,7 @@ export function Directory({
                   onChangeText={setQuery}
                   returnKeyType="search"
                   autoCorrect={false}
-                  style={styles.input}
+                  style={[styles.input, colors.dark && styles.darkText]}
                 />
                 {!!query && (
                   <Pressable
@@ -158,7 +165,9 @@ export function Directory({
                     }}
                     style={styles.clear}
                   >
-                    <Text style={styles.name}>×</Text>
+                    <Text style={[styles.name, colors.dark && styles.darkText]}>
+                      ×
+                    </Text>
                   </Pressable>
                 )}
               </View>
@@ -168,6 +177,7 @@ export function Directory({
                 onPress={() => router.push("/search")}
                 style={({ pressed }) => [
                   styles.field,
+                  colors.dark && styles.darkField,
                   pressed && styles.pressed,
                 ]}
               >
@@ -176,14 +186,21 @@ export function Directory({
                   tintColor={colors.accent}
                   style={styles.icon}
                 />
-                <Text style={[styles.input, styles.placeholder]}>
+                <Text
+                  style={[
+                    styles.input,
+                    colors.dark ? styles.darkMuted : styles.placeholder,
+                  ]}
+                >
                   Search city services
                 </Text>
               </Pressable>
             )}
             {filters && <Filters filters={filters} selected={category} />}
             {suggestions && matches.length > 0 && (
-              <Text style={styles.name}>Suggested services</Text>
+              <Text style={[styles.name, colors.dark && styles.darkText]}>
+                Suggested services
+              </Text>
             )}
           </View>
         }
@@ -193,13 +210,21 @@ export function Directory({
             onPress={() =>
               router.push({ pathname: "/service", params: { id: item.id } })
             }
-            style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.item,
+              colors.dark && styles.darkItem,
+              pressed && styles.pressed,
+            ]}
           >
             <View style={styles.summary}>
-              <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.meta}>{item.category}</Text>
+              <Text style={[styles.name, colors.dark && styles.darkText]}>
+                {item.name}
+              </Text>
+              <Text style={[styles.meta, colors.dark && styles.darkMuted]}>
+                {item.category}
+              </Text>
             </View>
-            <Text style={styles.name}>›</Text>
+            <Text style={[styles.name, colors.dark && styles.darkText]}>›</Text>
           </Pressable>
         )}
         ListEmptyComponent={
@@ -224,73 +249,86 @@ export function Directory({
   );
 }
 
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.surface },
-    list: { width: "100%", maxWidth: 600, alignSelf: "center" },
-    content: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 48 },
-    header: { gap: 18, marginBottom: 20 },
-    heading: {
-      fontFamily,
-      fontSize: 28,
-      fontWeight: "700",
-      color: colors.text,
-    },
-    field: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-      backgroundColor: colors.field,
-      borderColor: colors.divider,
-      borderWidth: 1,
-      borderRadius: 15,
-      paddingLeft: 14,
-      paddingRight: 4,
-      minHeight: 54,
-    },
-    icon: { width: 23, height: 23 },
-    input: {
-      flex: 1,
-      fontFamily,
-      fontSize: 16,
-      color: colors.text,
-      paddingVertical: 12,
-    },
-    clear: {
-      width: 44,
-      minHeight: 44,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    filterBar: { flexGrow: 0 },
-    activeText: { color: "white" },
-    placeholder: { color: colors.muted },
-    summary: { flex: 1, gap: 4 },
-    filters: { gap: 8 },
-    chip: {
-      backgroundColor: colors.canvas,
-      borderRadius: 24,
-      paddingHorizontal: 16,
-      minHeight: 44,
-      justifyContent: "center",
-    },
-    active: { backgroundColor: "#155BD6" },
-    chipText: {
-      fontFamily,
-      fontWeight: "600",
-      fontSize: 14,
-      color: colors.text,
-    },
-    item: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      paddingVertical: 18,
-      borderBottomColor: colors.border,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-    },
-    name: { fontFamily, fontWeight: "600", color: colors.text, fontSize: 17 },
-    meta: { fontFamily, color: colors.muted, fontSize: 14 },
-    pressed: { opacity: 0.65 },
-  }),
-);
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: lightColors.surface },
+  list: { width: "100%", maxWidth: 600, alignSelf: "center" },
+  content: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 48 },
+  header: { gap: 18, marginBottom: 20 },
+  heading: {
+    fontFamily,
+    fontSize: 28,
+    fontWeight: "700",
+    color: lightColors.text,
+  },
+  field: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: lightColors.field,
+    borderColor: lightColors.divider,
+    borderWidth: 1,
+    borderRadius: 15,
+    paddingLeft: 14,
+    paddingRight: 4,
+    minHeight: 54,
+  },
+  icon: { width: 23, height: 23 },
+  input: {
+    flex: 1,
+    fontFamily,
+    fontSize: 16,
+    color: lightColors.text,
+    paddingVertical: 12,
+  },
+  clear: {
+    width: 44,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  filterBar: { flexGrow: 0 },
+  activeText: { color: "white" },
+  placeholder: { color: lightColors.muted },
+  summary: { flex: 1, gap: 4 },
+  filters: { gap: 8 },
+  chip: {
+    backgroundColor: lightColors.canvas,
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    minHeight: 44,
+    justifyContent: "center",
+  },
+  active: { backgroundColor: "#155BD6" },
+  chipText: {
+    fontFamily,
+    fontWeight: "600",
+    fontSize: 14,
+    color: lightColors.text,
+  },
+  item: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 18,
+    borderBottomColor: lightColors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  name: {
+    fontFamily,
+    fontWeight: "600",
+    color: lightColors.text,
+    fontSize: 17,
+  },
+  meta: { fontFamily, color: lightColors.muted, fontSize: 14 },
+  pressed: { opacity: 0.65 },
+
+  darkSurface: { backgroundColor: darkColors.surface },
+  darkText: { color: darkColors.text },
+  darkField: {
+    backgroundColor: darkColors.field,
+    borderColor: darkColors.divider,
+  },
+  darkMuted: { color: darkColors.muted },
+  darkChip: { backgroundColor: darkColors.canvas },
+  darkItem: { borderBottomColor: darkColors.border },
+});
