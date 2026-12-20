@@ -1,5 +1,7 @@
 import { Directory } from "@/components/directory";
 
+import { services } from "./services-screen";
+
 export default function Search() {
-  return <Directory searching />;
+  return <Directory services={services} searching />;
 }

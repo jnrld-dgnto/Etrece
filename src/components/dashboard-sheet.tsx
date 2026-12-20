@@ -1,6 +1,3 @@
-import { useLanguage } from "@/hooks/use-language";
-import type { Translate } from "@/hooks/use-language";
-import { themed, usePalette } from "@/hooks/use-palette";
 import { BottomSheet, RNHostView } from "@expo/ui";
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
@@ -13,29 +10,36 @@ import {
   View,
 } from "react-native";
 
-import { demoHotlines, weather } from "@/constants/dashboard";
 import { fontFamily } from "@/constants/theme";
+import { themed, usePalette } from "@/hooks/use-palette";
 
 export type DashboardPanel = "weather" | "hotlines";
 
-function confirmDial(t: Translate, { name, number }: (typeof demoHotlines)[number]) {
+type Hotline = { name: string; number: string };
+type WeatherData = {
+  city: string;
+  temperature: string;
+  conditions: string;
+  humidity: string;
+  rainChance: string;
+  windSpeed: string;
+};
+
+function confirmDial({ name, number }: Hotline) {
   Alert.alert(
-    t("Open phone dialer?"),
-    t(name) +
-      " • " +
-      number +
-      "\n" + t("This demo number cannot reach emergency services."),
+    "Open phone dialer?",
+    `${name} • ${number}\nThis demo number cannot reach emergency services.`,
     [
-      { text: t("Cancel"), style: "cancel" },
+      { text: "Cancel", style: "cancel" },
       {
-        text: t("Open dialer"),
+        text: "Open dialer",
         onPress: async () => {
           try {
             await Linking.openURL("tel:" + number.replaceAll(" ", ""));
           } catch {
             Alert.alert(
-              t("Dialer unavailable"),
-              t("This device could not open the phone app."),
+              "Dialer unavailable",
+              "This device could not open the phone app.",
             );
           }
         },
@@ -44,26 +48,26 @@ function confirmDial(t: Translate, { name, number }: (typeof demoHotlines)[numbe
   );
 }
 
-function Hotlines() {
-  const { t } = useLanguage();
+function Hotlines({ hotlines }: { hotlines: readonly Hotline[] }) {
   const styles = useStyles();
   return (
     <>
       <Text style={styles.warning}>
-        {t("Demo only. These numbers cannot reach emergency services.")}</Text>
-      {demoHotlines.map((contact) => (
+        Demo only. These numbers cannot reach emergency services.
+      </Text>
+      {hotlines.map((contact) => (
         <View key={contact.number} style={styles.row}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.value}>{t(contact.name)}</Text>
+          <View style={styles.copy}>
+            <Text style={styles.value}>{contact.name}</Text>
             <Text style={styles.detail}>{contact.number}</Text>
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t("Call demo number for") + " " + t(contact.name)}
-            onPress={() => confirmDial(t, contact)}
+            accessibilityLabel={"Call demo number for " + contact.name}
+            onPress={() => confirmDial(contact)}
             style={({ pressed }) => [styles.call, pressed && styles.pressed]}
           >
-            <Text style={styles.link}>{t("Call")}</Text>
+            <Text style={styles.link}>Call</Text>
           </Pressable>
         </View>
       ))}
@@ -71,48 +75,50 @@ function Hotlines() {
   );
 }
 
-function Weather() {
-  const { t } = useLanguage();
+function Weather({ weather }: { weather: WeatherData }) {
   const styles = useStyles();
   return (
     <>
       <View style={styles.summary}>
         <Image
           source={require("@/assets/images/weather.png")}
-          style={{ width: 70, height: 70 }}
+          style={styles.weatherIcon}
         />
-        <View style={{ flex: 1, gap: 3 }}>
+        <View style={styles.copy}>
           <Text style={styles.value}>{weather.city}</Text>
           <Text style={styles.detail}>
-            {weather.temperature} · {t(weather.conditions)}
+            {weather.temperature} · {weather.conditions}
           </Text>
         </View>
       </View>
       {[
-        [t("Humidity"), weather.humidity],
-        [t("Chance of rain"), weather.rainChance],
-        [t("Wind speed"), weather.windSpeed],
+        ["Humidity", weather.humidity],
+        ["Chance of rain", weather.rainChance],
+        ["Wind speed", weather.windSpeed],
       ].map(([label, value]) => (
         <View key={label} style={styles.row}>
           <Text style={styles.detail}>{label}</Text>
           <Text style={styles.value}>{value}</Text>
         </View>
       ))}
-      <Text style={styles.note}>{t("Sample weather data")}</Text>
+      <Text style={styles.note}>Sample weather data</Text>
     </>
   );
 }
 
 export function DashboardSheet({
+  weather,
+  hotlines,
   panel,
   visible,
   onClose,
 }: {
+  weather: WeatherData;
+  hotlines: readonly Hotline[];
   panel: DashboardPanel;
   visible: boolean;
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
   const colors = usePalette();
   const isWeather = panel === "weather";
   const styles = useStyles();
@@ -128,7 +134,7 @@ export function DashboardSheet({
         <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.heading}>
-              {isWeather ? t("Weather") : t("Emergency Hotlines")}
+              {isWeather ? "Weather" : "Emergency Hotlines"}
             </Text>
             <Pressable
               onPress={onClose}
@@ -136,10 +142,14 @@ export function DashboardSheet({
               hitSlop={8}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}
             >
-              <Text style={styles.link}>{t("Close")}</Text>
+              <Text style={styles.link}>Close</Text>
             </Pressable>
           </View>
-          {isWeather ? <Weather /> : <Hotlines />}
+          {isWeather ? (
+            <Weather weather={weather} />
+          ) : (
+            <Hotlines hotlines={hotlines} />
+          )}
         </ScrollView>
       </RNHostView>
     </BottomSheet>
@@ -185,6 +195,8 @@ const useStyles = themed((colors) =>
     value: { fontFamily, fontWeight: "600", color: colors.text, fontSize: 16 },
     detail: { fontFamily, color: colors.muted, fontSize: 15 },
     note: { fontFamily, color: colors.muted, fontSize: 13, marginTop: 14 },
+    copy: { flex: 1, gap: 4 },
+    weatherIcon: { width: 70, height: 70 },
     summary: {
       flexDirection: "row",
       alignItems: "center",

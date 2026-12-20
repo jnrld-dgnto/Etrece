@@ -1,9 +1,7 @@
-import { useLanguage } from "@/hooks/use-language";
-import { LanguageToggle } from "@/components/language-toggle";
+import { Button, Host } from "@expo/ui";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,10 +10,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { buttonStyles, colors, fontFamily } from "@/constants/theme";
+import { colors, fontFamily, sizing } from "@/constants/theme";
 
 export default function Onboarding() {
-  const { t } = useLanguage();
   const { height } = useWindowDimensions();
 
   return (
@@ -40,23 +37,25 @@ export default function Onboarding() {
       <SafeAreaView edges={["left", "right", "bottom"]} style={styles.body}>
         <View style={styles.copy}>
           <Text accessibilityRole="header" style={styles.heading}>
-            {t("Your city services, all in one place.")}</Text>
+            Your city services, all in one place.
+          </Text>
           <Text style={styles.description}>
-            {t("Access government services anytime, anywhere.")}</Text>
+            Access government services anytime, anywhere.
+          </Text>
         </View>
-        <Pressable
-          testID="Get Started"
-          accessibilityRole="button"
-          onPress={() => router.push("/sign-in")}
-          style={({ pressed }) => [
-            buttonStyles.button,
-            styles.action,
-            pressed && buttonStyles.pressed,
-          ]}
+        <Host
+          matchContents={{ vertical: true }}
+          ignoreSafeArea="all"
+          colorScheme="light"
+          seedColor={colors.accent}
         >
-          <Text style={buttonStyles.label}>{t("Get Started")}</Text>
-        </Pressable>
-        <LanguageToggle />
+          <Button
+            testID="Get Started"
+            label="Get Started"
+            onPress={() => router.push("/sign-in")}
+            style={styles.action}
+          />
+        </Host>
       </SafeAreaView>
     </ScrollView>
   );
@@ -76,7 +75,7 @@ const styles = StyleSheet.create({
   body: {
     flexGrow: 1,
     width: "100%",
-    maxWidth: 540,
+    maxWidth: sizing.formWidth,
     alignSelf: "center",
     justifyContent: "center",
     padding: 22,
@@ -98,5 +97,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
-  action: { borderRadius: 20, minHeight: 56 },
+  action: {
+    width: "100%" as const,
+    height: sizing.controlHeight,
+    borderRadius: sizing.controlRadius,
+  },
 });
