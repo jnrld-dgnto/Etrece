@@ -62,7 +62,8 @@ function Filters({
             styles.chip,
             dark && styles.darkChip,
             selected === name && styles.active,
-            pressed && styles.pressed,
+            pressed &&
+              (selected === name ? styles.activePressed : styles.pressed),
           ]}
         >
           <Text
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   filterBar: { flexGrow: 0 },
-  activeText: { color: "white" },
+  activeText: { color: lightColors.surface },
   placeholder: { color: lightColors.muted },
   summary: { flex: 1, gap: 4 },
   filters: { gap: 8 },
@@ -298,7 +299,8 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: "center",
   },
-  active: { backgroundColor: "#155BD6" },
+  active: { backgroundColor: lightColors.accent },
+  activePressed: { backgroundColor: lightColors.accentPressed },
   chipText: {
     fontFamily,
     fontWeight: "600",

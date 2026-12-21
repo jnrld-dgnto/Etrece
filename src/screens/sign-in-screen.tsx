@@ -1,4 +1,3 @@
-import { Button, Host } from "@expo/ui";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ComponentRef, useRef, useState } from "react";
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PrimaryButton } from "@/components/primary-button";
 import { colors, fontFamily, sizing } from "@/constants/theme";
 import { useSession } from "@/context/session-context";
 
@@ -82,7 +82,7 @@ export default function SignIn() {
               web: "chevron_left",
             }}
             size={24}
-            tintColor={colors.text}
+            tintColor={colors.accent}
           />
         </Pressable>
         <View style={styles.intro}>
@@ -160,7 +160,7 @@ export default function SignIn() {
                     : { ios: "eye", android: "visibility", web: "visibility" }
                 }
                 size={22}
-                tintColor={colors.muted}
+                tintColor={visible ? colors.accent : colors.muted}
               />
             </Pressable>
           </View>
@@ -182,21 +182,13 @@ export default function SignIn() {
             {error}
           </Text>
         ) : null}
-        <Host
-          matchContents={{ vertical: true }}
-          ignoreSafeArea="all"
-          colorScheme="light"
-          seedColor={colors.accent}
-          aria-busy={busy}
-        >
-          <Button
-            testID="Sign In"
-            label={busy ? "Signing in…" : "Sign In"}
-            disabled={busy}
-            onPress={submit}
-            style={styles.action}
-          />
-        </Host>
+        <PrimaryButton
+          testID="Sign In"
+          label={busy ? "Signing in…" : "Sign In"}
+          disabled={busy}
+          onPress={submit}
+          borderRadius={sizing.controlRadius}
+        />
         <View style={styles.signup}>
           <Text style={styles.prompt}>Don’t have an account?</Text>
           <Pressable
@@ -273,11 +265,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     justifyContent: "center",
     marginTop: -16,
-  },
-  action: {
-    width: "100%" as const,
-    height: sizing.controlHeight,
-    borderRadius: sizing.controlRadius,
   },
   link: { color: colors.accent, fontFamily, fontSize: 14, fontWeight: "600" },
   signup: {

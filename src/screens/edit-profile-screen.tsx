@@ -1,4 +1,3 @@
-import { Button, Host } from "@expo/ui";
 import { router, useNavigation } from "expo-router";
 import { useState } from "react";
 import {
@@ -11,6 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PrimaryButton } from "@/components/primary-button";
 import { ResidentAvatar } from "@/components/resident-avatar";
 import {
   darkColors,
@@ -38,7 +38,7 @@ export default function EditProfile() {
   const [draft, setDraft] = useState(profile);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const { dark, accent } = usePalette();
+  const { dark } = usePalette();
 
   async function save() {
     if (busy) return;
@@ -137,19 +137,11 @@ export default function EditProfile() {
             {error}
           </Text>
         )}
-        <Host
-          matchContents={{ vertical: true }}
-          colorScheme={dark ? "dark" : "light"}
-          seedColor={accent}
-          ignoreSafeArea="all"
-        >
-          <Button
-            label={busy ? "Saving…" : "Save changes"}
-            disabled={busy}
-            onPress={save}
-            style={styles.save}
-          />
-        </Host>
+        <PrimaryButton
+          label={busy ? "Saving…" : "Save changes"}
+          disabled={busy}
+          onPress={save}
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -210,7 +202,6 @@ const styles = StyleSheet.create({
     borderColor: lightColors.divider,
     borderRadius: 12,
   },
-  save: { width: "100%" as const, height: sizing.controlHeight },
 
   darkSurface: { backgroundColor: darkColors.surface },
   darkText: { color: darkColors.text },

@@ -67,7 +67,7 @@ export default function About() {
     >
       <ScrollView contentContainerStyle={styles.page}>
         <View style={[styles.hero, dark && styles.darkHero]}>
-          <Text style={[styles.title, dark && styles.darkAccent]}>
+          <Text style={styles.title}>
             <Text style={styles.initial}>e</Text>Trece
           </Text>
           <Text style={[styles.hint, dark && styles.darkMuted]}>
@@ -119,9 +119,7 @@ export default function About() {
                   >
                     {question}
                   </Text>
-                  <Text style={[styles.link, dark && styles.darkAccent]}>
-                    {open ? "−" : "+"}
-                  </Text>
+                  <Text style={styles.link}>{open ? "−" : "+"}</Text>
                 </Pressable>
                 {open && (
                   <Animated.View entering={reveal} style={styles.answer}>
@@ -190,9 +188,7 @@ export default function About() {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.link, dark && styles.darkAccent]}>
-              Visit city website ↗
-            </Text>
+            <Text style={styles.link}>Visit city website ↗</Text>
           </Pressable>
           {linkError && (
             <Text role="alert" style={[styles.error, dark && styles.darkError]}>
@@ -279,7 +275,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
 
   darkSurface: { backgroundColor: darkColors.surface },
-  darkAccent: { color: darkColors.accent },
   darkGroup: { borderColor: darkColors.divider },
   darkHero: { backgroundColor: darkColors.canvas },
   darkText: { color: darkColors.text },

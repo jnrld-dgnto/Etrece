@@ -36,7 +36,6 @@ const tabs = [
 
 export default function TabLayout() {
   const { dark } = usePalette();
-  const active = dark ? styles.darkActive : styles.active;
   const inactive = dark ? styles.darkInactive : styles.inactive;
 
   return (
@@ -51,7 +50,7 @@ export default function TabLayout() {
             const target = state.routes.find((item) => item.name === route);
             const selected = state.routes[state.index].key === target?.key;
             const raised = route === "digital-id";
-            const labelStyle = selected || raised ? active : inactive;
+            const labelStyle = selected || raised ? styles.active : inactive;
             return (
               <Pressable
                 key={label}
@@ -60,23 +59,38 @@ export default function TabLayout() {
                 aria-selected={selected}
                 disabled={!target}
                 onPress={() => target && navigateToTab(target.key)}
-                style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+                style={({ pressed }) => [
+                  styles.tab,
+                  !raised && pressed && styles.pressed,
+                ]}
               >
-                <View style={raised ? styles.raised : styles.normal}>
-                  <Image
-                    source={icon}
-                    tintColor={raised ? "white" : labelStyle.color}
-                    style={styles.icon}
-                  />
-                </View>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.75}
-                  style={[styles.caption, labelStyle]}
-                >
-                  {label}
-                </Text>
+                {({ pressed }) => (
+                  <>
+                    <View
+                      style={
+                        raised
+                          ? [styles.raised, pressed && styles.raisedPressed]
+                          : styles.normal
+                      }
+                    >
+                      <Image
+                        source={icon}
+                        tintColor={
+                          raised ? lightColors.surface : labelStyle.color
+                        }
+                        style={styles.icon}
+                      />
+                    </View>
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                      style={[styles.caption, labelStyle]}
+                    >
+                      {label}
+                    </Text>
+                  </>
+                )}
               </Pressable>
             );
           })}
@@ -108,11 +122,12 @@ const styles = StyleSheet.create({
     marginTop: -22,
     width: 58,
     height: 58,
-    backgroundColor: "#155BD6",
+    backgroundColor: lightColors.accent,
     borderRadius: 29,
     padding: 14,
-    boxShadow: "0 4px 10px #155BD633",
+    boxShadow: `0 4px 10px ${lightColors.accent}33`,
   },
+  raisedPressed: { backgroundColor: lightColors.accentPressed },
   icon: { width: "100%", height: "100%" },
   caption: { fontFamily, fontSize: 12, fontWeight: "600", textAlign: "center" },
 
@@ -120,6 +135,5 @@ const styles = StyleSheet.create({
     backgroundColor: darkColors.surface,
     borderTopColor: darkColors.divider,
   },
-  darkActive: { color: darkColors.accent },
   darkInactive: { color: darkColors.muted },
 });

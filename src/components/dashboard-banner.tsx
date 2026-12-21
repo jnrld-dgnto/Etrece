@@ -13,7 +13,7 @@ type Props = {
 };
 
 export function DashboardBanner({ showPanel, showServices }: Props) {
-  const { dark, dashboard } = usePalette();
+  const { dark, accent } = usePalette();
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   const slides = [
@@ -91,19 +91,15 @@ export function DashboardBanner({ showPanel, showServices }: Props) {
                 ]}
               >
                 <View style={styles.copy}>
-                  <Text style={[styles.brand, dark && styles.darkAccent]}>
-                    eTrece
-                  </Text>
+                  <Text style={styles.brand}>eTrece</Text>
                   <Text style={[styles.title, dark && styles.darkInk]}>
                     {title}
                   </Text>
                   <View style={styles.action}>
-                    <Text style={[styles.link, dark && styles.darkAccent]}>
-                      {action}
-                    </Text>
+                    <Text style={styles.link}>{action}</Text>
                     <Image
                       source={require("@/assets/images/dashboard/arrow-circle.svg")}
-                      tintColor={dashboard.accent}
+                      tintColor={accent}
                       style={styles.arrow}
                     />
                   </View>
@@ -126,7 +122,7 @@ export function DashboardBanner({ showPanel, showServices }: Props) {
             style={[
               styles.dot,
               dark && styles.darkDot,
-              page === index && [styles.active, dark && styles.darkActive],
+              page === index && styles.active,
             ]}
           />
         ))}
@@ -156,7 +152,7 @@ const styles = StyleSheet.create({
   copy: { width: "54%" },
   brand: {
     fontFamily,
-    color: lightColors.dashboard.accent,
+    color: lightColors.accent,
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: -0.7,
@@ -171,7 +167,7 @@ const styles = StyleSheet.create({
   action: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 10 },
   link: {
     fontFamily,
-    color: lightColors.dashboard.accent,
+    color: lightColors.accent,
     fontSize: 12,
     fontWeight: "600",
     flexShrink: 1,
@@ -198,15 +194,13 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
   },
-  active: { backgroundColor: lightColors.dashboard.accent, width: 22 },
+  active: { backgroundColor: lightColors.accent, width: 22 },
 
   darkBanner: { backgroundColor: darkColors.dashboard.banner },
   darkLavender: { backgroundColor: darkColors.dashboard.lavender },
   darkSky: { backgroundColor: darkColors.dashboard.sky },
   darkRose: { backgroundColor: darkColors.dashboard.rose },
   darkMint: { backgroundColor: darkColors.dashboard.mint },
-  darkAccent: { color: darkColors.dashboard.accent },
   darkInk: { color: darkColors.dashboard.ink },
   darkDot: { backgroundColor: darkColors.dashboard.dot },
-  darkActive: { backgroundColor: darkColors.dashboard.accent },
 });

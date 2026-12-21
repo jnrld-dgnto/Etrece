@@ -1,8 +1,8 @@
-import { Host, Switch } from "@expo/ui";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { NotificationSwitch } from "@/components/notification-switch";
 import {
   darkColors,
   lightColors,
@@ -66,17 +66,22 @@ export default function Preferences() {
                 index > 0 && [styles.divider, dark && styles.darkDivider],
               ]}
             >
-              <Host
-                matchContents={{ vertical: true }}
-                colorScheme={dark ? "dark" : "light"}
+              <Pressable
+                accessible={false}
+                disabled={saving}
+                style={styles.notificationLabel}
+                onPress={() => update({ [key]: !settings[key] })}
               >
-                <Switch
-                  label={label}
-                  value={settings[key]}
-                  disabled={saving}
-                  onValueChange={(enabled) => update({ [key]: enabled })}
-                />
-              </Host>
+                <Text style={[styles.switchText, dark && styles.darkText]}>
+                  {label}
+                </Text>
+              </Pressable>
+              <NotificationSwitch
+                label={label}
+                value={settings[key]}
+                disabled={saving}
+                onValueChange={(enabled) => update({ [key]: enabled })}
+              />
             </View>
           ))}
         </View>
@@ -108,9 +113,7 @@ export default function Preferences() {
                   {appearance}
                 </Text>
                 {settings.appearance === appearance && (
-                  <Text style={[styles.link, dark && styles.darkAccent]}>
-                    ✓
-                  </Text>
+                  <Text style={styles.link}>✓</Text>
                 )}
               </Pressable>
             ),
@@ -171,7 +174,14 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: lightColors.divider,
   },
-  notification: { paddingVertical: 4 },
+  notification: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 4,
+    gap: 8,
+  },
+  notificationLabel: { flex: 1, minHeight: 48, justifyContent: "center" },
+  switchText: { fontFamily, fontSize: fontSize.body, color: lightColors.text },
   error: { padding: 16, color: lightColors.error, fontFamily, fontSize: 15 },
   pressed: { opacity: 0.6 },
 
@@ -179,7 +189,6 @@ const styles = StyleSheet.create({
   darkGroup: { borderColor: darkColors.divider },
   darkText: { color: darkColors.text },
   darkMuted: { color: darkColors.muted },
-  darkAccent: { color: darkColors.accent },
   darkDivider: { borderTopColor: darkColors.divider },
   darkError: { color: darkColors.error },
 });

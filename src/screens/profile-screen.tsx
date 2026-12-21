@@ -76,9 +76,7 @@ export default function Profile() {
             onPress={() => router.push("/edit-profile")}
             style={({ pressed }) => [styles.center, pressed && styles.pressed]}
           >
-            <Text style={[styles.link, dark && styles.darkAccent]}>
-              Edit profile
-            </Text>
+            <Text style={styles.link}>Edit profile</Text>
           </Pressable>
         </View>
         <View style={[styles.group, dark && styles.darkGroup]}>
@@ -120,10 +118,8 @@ export default function Profile() {
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={[styles.label, dark && styles.darkText]}>
-                {label}
-              </Text>
-              <Text style={[styles.link, dark && styles.darkAccent]}>›</Text>
+              <Text style={[styles.label, styles.linkColor]}>{label}</Text>
+              <Text style={styles.link}>›</Text>
             </Pressable>
           ))}
         </View>
@@ -197,6 +193,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.caption,
     lineHeight: 20,
   },
+  linkColor: { color: lightColors.accent },
   link: {
     fontFamily,
     color: lightColors.accent,
@@ -226,7 +223,6 @@ const styles = StyleSheet.create({
   darkGroup: { borderColor: darkColors.divider },
   darkHero: { backgroundColor: darkColors.canvas },
   darkMuted: { color: darkColors.muted },
-  darkAccent: { color: darkColors.accent },
   darkDivider: { borderTopColor: darkColors.divider },
   darkError: { color: darkColors.error },
 });
