@@ -75,7 +75,7 @@ function Hotlines({ hotlines }: { hotlines: readonly Hotline[] }) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.link, dark && styles.darkAccent]}>Call</Text>
+            <Text style={styles.link}>Call</Text>
           </Pressable>
         </View>
       ))}
@@ -156,9 +156,7 @@ export function DashboardSheet({
               hitSlop={8}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}
             >
-              <Text style={[styles.link, colors.dark && styles.darkAccent]}>
-                Close
-              </Text>
+              <Text style={styles.link}>Close</Text>
             </Pressable>
           </View>
           {isWeather ? (
@@ -248,7 +246,6 @@ const styles = StyleSheet.create({
   },
 
   darkText: { color: darkColors.text },
-  darkAccent: { color: darkColors.accent },
   darkRow: { borderColor: darkColors.border },
   darkMuted: { color: darkColors.muted },
   darkSummary: { backgroundColor: darkColors.weather },

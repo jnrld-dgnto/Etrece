@@ -88,7 +88,7 @@ function CityDate() {
 }
 
 export default function Home() {
-  const { dark, dashboard } = usePalette();
+  const { dark, dashboard, accent } = usePalette();
   const { profile, session } = useSession();
   const { width, fontScale } = useWindowDimensions();
   const shortcutSize = { maxWidth: Math.max(90, 90 * fontScale) };
@@ -118,13 +118,10 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.header, available < 310 && styles.stacked]}>
-          <Text style={[styles.logo, dark && styles.darkAccent]}>eTrece</Text>
+          <Text style={styles.logo}>eTrece</Text>
           <View style={styles.resident}>
             <View style={styles.greeting}>
-              <Text
-                accessibilityRole="header"
-                style={[styles.heading, dark && styles.darkAccent]}
-              >
+              <Text accessibilityRole="header" style={styles.heading}>
                 Hello, {session}!
               </Text>
               <Text style={[styles.welcome, dark && styles.darkMuted]}>
@@ -167,9 +164,7 @@ export default function Home() {
                 onPress={() => router.push("/edit-profile")}
                 style={({ pressed }) => pressed && styles.pressed}
               >
-                <Text style={[styles.link, dark && styles.darkAccent]}>
-                  Set your location
-                </Text>
+                <Text style={styles.link}>Set your location</Text>
               </Pressable>
             )}
           </View>
@@ -189,7 +184,7 @@ export default function Home() {
           </Text>
           <Image
             source={require("@/assets/images/dashboard/search.svg")}
-            tintColor={dashboard.accent}
+            tintColor={accent}
             style={styles.icon}
           />
         </Pressable>
@@ -216,9 +211,7 @@ export default function Home() {
               <View style={[styles.circle, dark && styles.darkCircle]}>
                 <Image
                   source={source}
-                  tintColor={
-                    dark || label === "View all" ? dashboard.accent : undefined
-                  }
+                  tintColor={dark || label === "View all" ? accent : undefined}
                   style={styles.categoryIcon}
                 />
               </View>
@@ -263,12 +256,10 @@ export default function Home() {
               </Text>
             </View>
             <View style={styles.detailRow}>
-              <Text style={[styles.details, dark && styles.darkInk]}>
-                Weather details
-              </Text>
+              <Text style={styles.details}>Weather details</Text>
               <Image
                 source={require("@/assets/images/dashboard/arrow-circle.svg")}
-                tintColor={dashboard.ink}
+                tintColor={accent}
                 style={styles.arrow}
               />
             </View>
@@ -327,9 +318,7 @@ export default function Home() {
               onPress={() => showServices()}
               style={({ pressed }) => pressed && styles.pressed}
             >
-              <Text style={[styles.link, dark && styles.darkAccent]}>
-                View all
-              </Text>
+              <Text style={styles.link}>View all</Text>
             </Pressable>
           </View>
           <View style={[styles.tiles, singleColumn && styles.column]}>
@@ -349,9 +338,7 @@ export default function Home() {
                   {category}
                 </Text>
                 <View style={styles.tileFooter}>
-                  <Text style={[styles.tileLink, dark && styles.darkInk]}>
-                    View details ➜
-                  </Text>
+                  <Text style={styles.tileLink}>View details ➜</Text>
                   <Image source={image} style={styles.featureArt} />
                 </View>
               </Pressable>
@@ -391,7 +378,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 29,
     letterSpacing: -1.6,
-    color: lightColors.dashboard.accent,
+    color: lightColors.accent,
   },
   resident: {
     flexDirection: "row",
@@ -402,7 +389,7 @@ const styles = StyleSheet.create({
   greeting: { alignItems: "flex-end", flexShrink: 1, gap: 2 },
   heading: {
     fontFamily,
-    color: lightColors.dashboard.accent,
+    color: lightColors.accent,
     fontSize: 14,
     fontWeight: "700",
     textAlign: "right",
@@ -531,7 +518,7 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   details: {
     fontFamily,
-    color: lightColors.dashboard.ink,
+    color: lightColors.accent,
     fontSize: 12,
     fontWeight: "600",
     flexShrink: 1,
@@ -585,7 +572,7 @@ const styles = StyleSheet.create({
     fontFamily,
     fontSize: 13,
     fontWeight: "600",
-    color: lightColors.dashboard.accent,
+    color: lightColors.accent,
   },
   tiles: { flexDirection: "row", gap: 8 },
   tile: {
@@ -610,13 +597,12 @@ const styles = StyleSheet.create({
   tileLink: {
     fontFamily,
     fontSize: 11,
-    color: lightColors.dashboard.ink,
+    color: lightColors.accent,
     flexShrink: 1,
   },
   featureArt: { width: 52, height: 52 },
 
   darkSurface: { backgroundColor: darkColors.surface },
-  darkAccent: { color: darkColors.dashboard.accent },
   darkMuted: { color: darkColors.muted },
   darkStrip: { backgroundColor: darkColors.dashboard.strip },
   darkInk: { color: darkColors.dashboard.ink },

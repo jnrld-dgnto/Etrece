@@ -1,16 +1,16 @@
-import { Button, Host } from "@expo/ui";
 import { useLocalSearchParams } from "expo-router";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PrimaryButton } from "@/components/primary-button";
 import { EmptyState } from "@/components/empty-state";
-import { darkColors, lightColors, fontFamily, sizing } from "@/constants/theme";
+import { darkColors, lightColors, fontFamily } from "@/constants/theme";
 import { usePalette } from "@/hooks/use-palette";
 
 import { services } from "./services-screen";
 
 export default function ServiceDetails() {
-  const { dark, accent } = usePalette();
+  const { dark } = usePalette();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const service = services.find((entry) => entry.id === id);
   if (!service) {
@@ -58,23 +58,15 @@ export default function ServiceDetails() {
             <Text style={[styles.body, dark && styles.darkMuted]}>{text}</Text>
           </View>
         ))}
-        <Host
-          matchContents={{ vertical: true }}
-          colorScheme={dark ? "dark" : "light"}
-          seedColor={accent}
-          ignoreSafeArea="all"
-        >
-          <Button
-            label="Apply Now"
-            onPress={() =>
-              Alert.alert(
-                "Coming soon",
-                "Online applications are not available yet.",
-              )
-            }
-            style={styles.apply}
-          />
-        </Host>
+        <PrimaryButton
+          label="Apply Now"
+          onPress={() =>
+            Alert.alert(
+              "Coming soon",
+              "Online applications are not available yet.",
+            )
+          }
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -82,7 +74,6 @@ export default function ServiceDetails() {
 
 const styles = StyleSheet.create({
   section: { gap: 6 },
-  apply: { width: "100%" as const, height: sizing.controlHeight },
   screen: { flex: 1, backgroundColor: lightColors.surface },
   content: {
     gap: 20,

@@ -1,14 +1,46 @@
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 
 import { SplashScreenController } from "@/components/splash-screen-controller";
-import { darkColors, lightColors } from "@/constants/theme";
+import { darkColors, fontFamily, lightColors } from "@/constants/theme";
 import { SessionProvider, useSession } from "@/context/session-context";
 import { usePalette } from "@/hooks/use-palette";
 
 export const unstable_settings = { anchor: "index" };
 
+// Native builds embed these faces through the expo-font plugin in app.json.
+const webFonts =
+  process.env.EXPO_OS === "web"
+    ? [
+        {
+          fontFamily,
+          fontDefinitions: [
+            {
+              path: require("@/assets/fonts/Inter_18pt-Regular.ttf"),
+              weight: 400,
+            },
+            {
+              path: require("@/assets/fonts/Inter_18pt-Medium.ttf"),
+              weight: 500,
+            },
+            {
+              path: require("@/assets/fonts/Inter_18pt-SemiBold.ttf"),
+              weight: 600,
+            },
+            {
+              path: require("@/assets/fonts/Inter_18pt-Bold.ttf"),
+              weight: 700,
+            },
+          ],
+        },
+      ]
+    : [];
+
 export default function Root() {
+  const [loaded, error] = useFonts(webFonts);
+  if (!loaded && !error) return null;
+
   return (
     <SessionProvider>
       <SplashScreenController />
@@ -29,7 +61,9 @@ function RootLayout() {
       screenOptions={{
         headerShown: false,
         headerStyle: surface,
-        headerTintColor: colors.text,
+        headerTintColor: colors.accent,
+        headerTitleStyle: colors.dark ? styles.darkTitle : styles.title,
+        headerBackTitleStyle: styles.backTitle,
         contentStyle: surface,
         statusBarStyle: colors.dark ? "light" : "dark",
       }}
@@ -90,6 +124,9 @@ function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  title: { fontFamily, color: lightColors.text },
+  darkTitle: { fontFamily, color: darkColors.text },
+  backTitle: { fontFamily },
   surface: { backgroundColor: lightColors.surface },
   darkSurface: { backgroundColor: darkColors.surface },
 });

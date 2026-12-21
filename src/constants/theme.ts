@@ -1,6 +1,4 @@
-import { Platform } from "react-native";
-
-export const fontFamily = Platform.OS === "web" ? undefined : "Inter";
+export const fontFamily = "Inter";
 
 export const colors = {
   canvas: "#EFF5FF",
@@ -9,6 +7,7 @@ export const colors = {
   muted: "#576B85",
   border: "#B6C5D9",
   accent: "#155BD6",
+  accentPressed: "#124FBF",
   error: "#B42335",
 };
 
@@ -33,7 +32,6 @@ export const lightColors = {
   requests: "#EDF1FF",
   hotlines: "#FFEBEB",
   dashboard: {
-    accent: "#007648",
     soft: "#E6F7EF",
     banner: "#D5F5E6",
     strip: "#F7F9F8",
@@ -47,6 +45,7 @@ export const lightColors = {
   },
 };
 export const darkColors: typeof lightColors = {
+  ...colors,
   dark: true,
   surface: "#0B1425",
   canvas: "#1A2C48",
@@ -55,13 +54,11 @@ export const darkColors: typeof lightColors = {
   muted: "#B5C5DC",
   border: "#49617F",
   divider: "#304563",
-  accent: "#8ABAFF",
   error: "#FFA6AA",
   weather: "#18385E",
   requests: "#252F53",
   hotlines: "#492536",
   dashboard: {
-    accent: "#62E5A8",
     soft: "#153C35",
     banner: "#154839",
     strip: "#112332",

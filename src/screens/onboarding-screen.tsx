@@ -1,4 +1,3 @@
-import { Button, Host } from "@expo/ui";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import {
@@ -10,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PrimaryButton } from "@/components/primary-button";
 import { colors, fontFamily, sizing } from "@/constants/theme";
 
 export default function Onboarding() {
@@ -43,19 +43,12 @@ export default function Onboarding() {
             Access government services anytime, anywhere.
           </Text>
         </View>
-        <Host
-          matchContents={{ vertical: true }}
-          ignoreSafeArea="all"
-          colorScheme="light"
-          seedColor={colors.accent}
-        >
-          <Button
-            testID="Get Started"
-            label="Get Started"
-            onPress={() => router.push("/sign-in")}
-            style={styles.action}
-          />
-        </Host>
+        <PrimaryButton
+          testID="Get Started"
+          label="Get Started"
+          onPress={() => router.push("/sign-in")}
+          borderRadius={sizing.controlRadius}
+        />
       </SafeAreaView>
     </ScrollView>
   );
@@ -96,10 +89,5 @@ const styles = StyleSheet.create({
     fontFamily,
     fontSize: 16,
     lineHeight: 24,
-  },
-  action: {
-    width: "100%" as const,
-    height: sizing.controlHeight,
-    borderRadius: sizing.controlRadius,
   },
 });

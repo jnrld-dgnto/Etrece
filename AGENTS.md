@@ -36,6 +36,13 @@ Run lint and typecheck before declaring any task done.
 - Reuse colors, typography, and sizing from `@/constants/theme`. Keep shared layout rules in the base style and apply only the differences for dark mode or interaction states with style arrays. Use `usePalette()` for the current appearance and color props such as `tintColor`.
 - Files that only forward a route or render an already styled component can omit the stylesheet.
 
+### Etrece colors and typography
+
+- Use the onboarding background blue (`colors.accent`, `#155BD6`) for primary buttons, active tabs, links, enabled switch tracks in the on position, and selected icons in both light and dark mode. Check the rendered color because native controls can derive a different shade from a theme seed.
+- Use white (`#FFFFFF`) text and icons on primary buttons. Darken the blue slightly when pressed and reduce its opacity when disabled.
+- Use Inter for app text, including button labels, via the shared `fontFamily` in `@/constants/theme`. Reuse the Regular (400), Medium (500), SemiBold (600), and Bold (700) files in `assets/fonts/`.
+- Preserve existing control shapes, sizes, spacing, font sizes, weights, line heights, and text scaling. Check text and icon contrast against their actual backgrounds in both modes.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
